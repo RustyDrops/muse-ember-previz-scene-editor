@@ -13,11 +13,17 @@ GitHub plays these right in the browser when you open each file.
 | Video | What it shows |
 |---|---|
 | [videos/demo-1-editor-basics.mp4](videos/demo-1-editor-basics.mp4) | The editor in action: play, scrub, move an element, retime a keyframe, add an element, export. Narrated. |
-| [videos/demo-2-editor-in-action.mp4](videos/demo-2-editor-in-action.mp4) | The full edit session: the 4 set elements added, elements moved and resized, the vault retimed, the camera angle changed, sound markers and Nova's line added as transcript text. Narrated. |
+| [videos/demo-2-editor-in-action.mp4](videos/demo-2-editor-in-action.mp4) | The drastic edit session: Crate A moved and grown 1.5x, Nova's vault retimed a full second later, a second shuttle and a teal crate stack added, the 4.5s camera swung low from the right, a klaxon and an explosion cue added, and Nova given the line “Too slow, boys.” as script text. Narrated. |
 | [videos/previz-original.mp4](videos/previz-original.mp4) | Ember's original 9s previz, exactly as generated. |
 | [videos/previz-v2-edited.mp4](videos/previz-v2-edited.mp4) | The same previz after editing in this editor (4 added elements). |
 | [videos/muse-video-render-v2.mp4](videos/muse-video-render-v2.mp4) | Muse Video 2's render of the edited previz. |
 | [videos/render-comparison-v1-vs-v2.mp4](videos/render-comparison-v1-vs-v2.mp4) | The original Muse Video render (top) against the edited-scene render (bottom), in sync. |
+
+## Try it live
+
+**[Open the demo scene in the editor](https://rustydrops.github.io/muse-ember-previz-scene-editor/demo/)** (GitHub Pages). It loads the edited shuttle escape scene from the demo video above (`demo/scene.json`, also kept at `scenes/scene-v3-drastic.json`), and on open it asks one question: take the quick 9 step tutorial, or just play with it yourself. Every control is live, move elements, retime keys, add your own, then export your version.
+
+If Pages is not enabled for this repo yet, it can be switched on under Settings, Pages, source: the `main` branch, root folder. The same demo also runs from a local clone: serve the `demo/` folder over http (for example `python3 -m http.server` inside it) and open `index.html`.
 
 ## The scene: Shuttle escape
 

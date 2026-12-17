@@ -1,0 +1,1880 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light" />
+    <link rel="icon" href="data:," />
+    <title>Previz Scene Editor</title>
+    <style>
+      :root{
+        --bg:#F2F7FC; --card:#FFFFFF; --ink:#1C2B3A; --muted:#5D6E82;
+        --blue:#0082FB; --deep:#0064D1; --violet:#7B61FF; --aqua:#1599B8;
+        --coral:#F2604C; --amber:#EFA00C;
+        --line:#DCE7F3; --field:#F7FAFD;
+        --shadow:0 12px 32px rgba(28,54,88,.10), 0 2px 8px rgba(28,54,88,.06);
+      }
+      *{ box-sizing:border-box; }
+      html,body{ margin:0; }
+      body{
+        background:var(--bg); color:var(--ink);
+        font-family:"Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+        font-size:15px; line-height:1.45;
+        padding-bottom:max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]){ min-height:2.25rem; }
+      [hidden]{ display:none !important; }
+      .wrap{ max-width:1460px; margin:0 auto; padding:16px; }
+
+      /* Header */
+      .topbar{
+        background:var(--card); border-radius:20px; box-shadow:var(--shadow);
+        padding:16px 20px; display:flex; flex-wrap:wrap; gap:12px;
+        align-items:center; justify-content:space-between;
+      }
+      .topbar h1{ font-size:22px; margin:0; letter-spacing:-.01em; }
+      .topbar .sub{ margin:2px 0 0; color:var(--muted); font-size:13px; }
+      .top-actions{ display:flex; flex-wrap:wrap; gap:8px; }
+      .status{ min-height:20px; color:var(--deep); font-size:13px; font-weight:600; margin:10px 4px 0; }
+      .status.err{ color:var(--coral); }
+
+      /* Buttons and badges */
+      .btn{
+        border:0; border-radius:999px; padding:9px 18px; background:#fff; color:var(--deep);
+        font-weight:600; font-size:14px; cursor:pointer; box-shadow:0 4px 14px rgba(28,54,88,.12);
+        font-family:inherit;
+      }
+      .btn:hover{ filter:brightness(.97); }
+      .btn:active{ transform:translateY(1px); }
+      .btn-primary{ background:var(--blue); color:#fff; }
+      .btn-violet{ background:var(--violet); color:#fff; }
+      .btn-danger{ color:var(--coral); }
+      .btn-small{ padding:6px 14px; font-size:13px; min-height:2.125rem; }
+      .btn:disabled{ opacity:.45; cursor:not-allowed; transform:none; }
+      .btn.wide{ width:100%; }
+      .badge{
+        display:inline-block; padding:3px 12px; border-radius:999px; background:#EAF3FE;
+        color:var(--deep); font-size:12px; font-weight:600; white-space:nowrap;
+      }
+      .badge.violet{ background:#EFEBFF; color:var(--violet); }
+      .badge.amber{ background:#FDF3E0; color:#9A6A00; }
+
+      /* Layout */
+      .layout{ display:grid; grid-template-columns:minmax(0,1fr) 364px; gap:16px; margin-top:14px; align-items:start; }
+      .layout > *, .side > *{ min-width:0; }
+      .side{ display:flex; flex-direction:column; gap:16px; min-width:0; }
+      .card{ background:var(--card); border-radius:20px; box-shadow:var(--shadow); padding:16px; }
+      .card h2{ font-size:16px; margin:0 0 10px; }
+      .card-head{ display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px; }
+      .card-head h2{ margin:0; }
+      .hint{ color:var(--muted); font-size:13px; margin:8px 0 0; }
+
+      /* Viewport */
+      .viewport-box{
+        position:relative; border-radius:16px; overflow:hidden; background:#060a14;
+        aspect-ratio:16/9; min-height:280px;
+      }
+      .viewport-box canvas{ display:block; }
+      .gl-fallback{ color:#DCE7F3; padding:24px; font-size:14px; }
+      .transport{ display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-top:12px; }
+      .time-label{ font-variant-numeric:tabular-nums; font-weight:700; font-size:14px; min-width:172px; }
+      .transport input[type="range"]{ flex:1; min-width:120px; accent-color:var(--blue); }
+      .seg{ display:inline-flex; background:#E7F0FA; border-radius:999px; padding:3px; }
+      .seg-btn{
+        border:0; background:transparent; border-radius:999px; padding:6px 14px;
+        font-weight:600; color:var(--deep); cursor:pointer; font-family:inherit; font-size:13px; min-height:2rem;
+      }
+      .seg-btn.active{ background:var(--blue); color:#fff; }
+
+      /* Forms */
+      .fld{ display:block; margin-bottom:10px; }
+      .fld > span{ display:block; font-size:12px; font-weight:700; color:var(--muted); margin-bottom:4px; }
+      input[type="text"], input[type="number"], select{
+        width:100%; padding:8px 12px; border:1px solid var(--line); border-radius:12px;
+        background:var(--field); font-size:14px; color:var(--ink); font-family:inherit;
+      }
+      textarea{
+        width:100%; padding:8px 12px; border:1px solid var(--line); border-radius:12px;
+        background:var(--field); font-size:14px; color:var(--ink); font-family:inherit; resize:vertical;
+      }
+      .blip-toggle{
+        display:inline-flex; align-items:center; gap:8px; background:#fff; border-radius:999px;
+        padding:8px 14px; font-weight:600; font-size:14px; color:var(--deep);
+        box-shadow:0 4px 14px rgba(28,54,88,.12); cursor:pointer; min-height:2.25rem;
+      }
+      .blip-toggle input{ width:18px; height:18px; accent-color:var(--violet); flex:none; }
+      input[type="color"]{ width:72px; height:38px; border:1px solid var(--line); border-radius:12px; background:#fff; padding:3px; cursor:pointer; }
+      .tri{ display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; }
+      .tri input{ text-align:right; font-variant-numeric:tabular-nums; }
+      .check{ display:flex; align-items:center; gap:10px; padding:8px 2px; cursor:pointer; font-weight:600; font-size:14px; }
+      .check input{ width:20px; height:20px; accent-color:var(--blue); flex:none; }
+      .ed-actions{ display:flex; flex-wrap:wrap; gap:8px; margin:10px 0; }
+      hr.sep{ border:0; border-top:1px solid var(--line); margin:12px 0; }
+
+      /* Legend and element list */
+      .legend{ list-style:none; margin:0; padding:0; }
+      .legend li{ display:flex; align-items:center; gap:10px; padding:4px 0; font-size:13px; }
+      .legend .hex{ color:var(--muted); font-variant-numeric:tabular-nums; font-size:12px; }
+      .legend .mean{ margin-left:auto; color:var(--muted); text-align:right; }
+      .swatch{ width:18px; height:18px; border-radius:6px; flex:none; box-shadow:inset 0 0 0 1px rgba(0,0,0,.14); }
+      .el-list{ max-height:264px; overflow:auto; padding-right:2px; }
+      .el-row{
+        display:flex; align-items:center; gap:10px; width:100%; text-align:left; font-family:inherit;
+        background:var(--field); border:1px solid transparent; border-radius:14px;
+        padding:8px 12px; margin-bottom:6px; cursor:pointer; min-height:44px;
+      }
+      .el-row.sel{ background:#EAF3FE; border-color:#BFD9F8; }
+      .el-name{ font-weight:600; font-size:14px; color:var(--ink); }
+      .el-type{ color:var(--muted); font-size:12px; }
+      .el-meaning{ color:var(--muted); font-size:12px; margin-left:auto; text-align:right; }
+      .swatches{ display:flex; gap:8px; flex-wrap:wrap; }
+      .sw{ width:32px; height:32px; border-radius:10px; border:2px solid transparent; cursor:pointer; padding:0; box-shadow:inset 0 0 0 1px rgba(0,0,0,.12); }
+      .sw.sel{ border-color:var(--ink); }
+
+      /* Camera chips */
+      .cam-keys{ display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px; }
+      .cam-chip{
+        border:0; border-radius:999px; padding:7px 14px; background:#EFEBFF; color:var(--violet);
+        font-weight:700; font-size:13px; cursor:pointer; font-family:inherit; font-variant-numeric:tabular-nums;
+      }
+      .cam-chip.sel{ background:var(--violet); color:#fff; }
+
+      /* Diff */
+      .diff{ font-size:14px; }
+      .diff p{ margin:0 0 6px; }
+      .diff .none{ color:var(--muted); }
+      .diff b{ color:var(--deep); }
+
+      /* Timeline */
+      .timeline-card{ display:flex; flex-direction:column; }
+      .tl-wrap{ display:flex; align-items:flex-start; }
+      .tl-labels{ width:150px; flex:none; padding-right:10px; }
+      .tl-tracks{ flex:1; position:relative; min-width:0; touch-action:none; }
+      .tl-ruler-label{ height:22px; margin-bottom:4px; font-size:12px; font-weight:700; color:var(--muted); display:flex; align-items:center; }
+      .tl-ruler{ height:22px; margin-bottom:4px; position:relative; }
+      .tick{ position:absolute; top:0; transform:translateX(-50%); font-size:11px; color:var(--muted); font-variant-numeric:tabular-nums; padding-top:8px; }
+      .tick::before{ content:''; position:absolute; top:0; left:50%; width:1px; height:6px; background:#B9CFE8; }
+      .tl-label{
+        height:30px; margin-bottom:4px; display:flex; align-items:center; gap:7px;
+        font-size:13px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+      }
+      .tl-label .swatch{ width:12px; height:12px; border-radius:4px; }
+      .tl-track{
+        height:30px; margin-bottom:4px; position:relative; border-radius:8px; background:#F0F5FB;
+        background-image:linear-gradient(to bottom, transparent 14px, #D5E3F2 14px, #D5E3F2 16px, transparent 16px);
+      }
+      .tl-dot{
+        position:absolute; top:50%; width:20px; height:20px; border-radius:50%;
+        transform:translate(-50%,-50%); border:2px solid #fff; padding:0;
+        box-shadow:0 2px 6px rgba(28,54,88,.35); cursor:ew-resize; touch-action:none; z-index:2;
+      }
+      .tl-dot.sel{ box-shadow:0 0 0 3px var(--amber), 0 2px 6px rgba(0,0,0,.3); z-index:3; }
+      .tl-playhead{
+        position:absolute; top:0; bottom:0; width:2px; background:var(--coral);
+        transform:translateX(-1px); pointer-events:none; z-index:4;
+      }
+      .tl-playhead::before{
+        content:''; position:absolute; top:0; left:50%; transform:translateX(-50%);
+        border:6px solid transparent; border-top:8px solid var(--coral);
+      }
+
+      /* Markers lane: sound markers ride the upper row, VFX the lower row,
+         so coincident cues never stack and each diamond stays grabbable. */
+      .mk-d{ display:inline-block; width:9px; height:9px; transform:rotate(45deg); border-radius:2px; margin-right:3px; flex:none; }
+      .tl-label.tl-label-markers{ height:38px; }
+      .tl-track.marker-track{
+        height:38px;
+        background-image:linear-gradient(to bottom, transparent 9px, #D5E3F2 9px, #D5E3F2 11px, transparent 11px, transparent 27px, #D5E3F2 27px, #D5E3F2 29px, transparent 29px);
+      }
+      .tl-marker{
+        position:absolute; top:50%; width:14px; height:14px; min-height:0;
+        transform:translate(-50%,-50%) rotate(45deg); border:2px solid #fff; border-radius:3px;
+        padding:0; box-shadow:0 2px 6px rgba(28,54,88,.35); cursor:ew-resize; touch-action:none; z-index:2;
+      }
+      .tl-marker.mk-sound{ top:10px; }
+      .tl-marker.mk-vfx{ top:28px; }
+      .tl-marker.sel{ box-shadow:0 0 0 3px var(--ink), 0 2px 6px rgba(0,0,0,.3); z-index:3; }
+      .tl-marker-bar{
+        position:absolute; top:50%; height:5px; transform:translateY(-50%);
+        border-radius:3px; opacity:.45; pointer-events:none;
+      }
+      .tl-marker-bar.mk-sound{ top:10px; }
+      .tl-marker-bar.mk-vfx{ top:28px; }
+
+      /* Current script line strip */
+      .current-line{
+        margin-top:10px; padding:8px 14px; background:var(--field); border:1px solid var(--line);
+        border-radius:12px; font-size:14px; min-height:38px; display:flex; align-items:center; gap:8px;
+        overflow:hidden; white-space:nowrap;
+      }
+      .current-line .cl-speaker{ font-weight:700; flex:none; }
+      .current-line .cl-text{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; min-width:0; }
+      .current-line .cl-tag{
+        flex:none; font-size:11px; font-weight:700; letter-spacing:.04em; text-transform:uppercase;
+        background:#E7F0FA; color:var(--deep); border-radius:999px; padding:2px 8px;
+      }
+      .current-line.upcoming{ color:var(--muted); font-style:italic; }
+      .current-line.upcoming .cl-speaker{ color:var(--muted); }
+
+      /* Script panel */
+      .script-list{ max-height:216px; overflow:auto; margin-bottom:10px; padding-right:2px; }
+      .script-row{
+        display:flex; gap:8px; align-items:flex-start; width:100%; text-align:left; font-family:inherit;
+        background:var(--field); border:1px solid transparent; border-radius:12px;
+        padding:7px 10px; margin-bottom:6px; cursor:pointer; min-height:40px;
+      }
+      .script-row.sel{ background:#EAF3FE; border-color:#BFD9F8; }
+      .time-badge{
+        font-variant-numeric:tabular-nums; font-size:12px; font-weight:700; background:#E7F0FA;
+        color:var(--deep); border-radius:999px; padding:2px 8px; flex:none;
+      }
+      .speaker-pill{
+        font-size:11px; font-weight:700; background:var(--violet); color:#fff;
+        border-radius:999px; padding:2px 9px; flex:none; max-width:110px;
+        overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+      }
+      .speaker-pill.dir{ background:#E7F0FA; color:var(--muted); font-style:italic; font-weight:600; }
+      .script-line{ font-size:13px; color:var(--ink); min-width:0; }
+      .script-line.dir{ color:var(--muted); font-style:italic; }
+
+      .drop-overlay{
+        position:fixed; inset:0; background:rgba(0,100,209,.88); color:#fff; z-index:50;
+        display:flex; align-items:center; justify-content:center; font-size:22px; font-weight:700; text-align:center; padding:20px;
+      }
+
+      /* Desktop app shell: fixed-height grid, viewport + timeline left,
+         internally scrolling sidebar right. Page itself does not scroll. */
+      @media (min-width:1025px){
+        html,body{ height:100%; }
+        body{ overflow:hidden; }
+        .wrap{ height:100vh; height:100dvh; display:flex; flex-direction:column; }
+        .topbar, .status{ flex:none; }
+        .layout{
+          flex:1 1 auto; min-height:0; align-items:stretch;
+          grid-template-columns:minmax(0,1fr) 380px;
+          grid-template-rows:minmax(0,1fr) auto;
+          grid-template-areas:"view side" "timeline side";
+        }
+        .vp-card{ grid-area:view; display:flex; flex-direction:column; min-height:0; min-width:0; }
+        .vp-stage{
+          flex:1 1 auto; min-height:0; container-type:size;
+          display:flex; align-items:center; justify-content:center;
+        }
+        .viewport-box{
+          min-height:0;
+          width:min(100cqw, 177.78cqh); height:min(56.25cqw, 100cqh);
+        }
+        .side{ grid-area:side; overflow-y:auto; min-height:0; min-width:0; padding-right:2px; }
+        .side > *{ flex:none; }
+        .timeline-card{ grid-area:timeline; height:250px; }
+        .timeline-card .card-head, .timeline-card .hint{ flex:none; }
+        .timeline-card .tl-wrap{ flex:1 1 auto; min-height:0; overflow-y:auto; }
+      }
+
+      @media (max-width:1024px){
+        .layout{ grid-template-columns:1fr; }
+        .side{ display:grid; grid-template-columns:1fr 1fr; align-items:start; }
+      }
+      @media (max-width:640px){
+        .wrap{ padding:10px; }
+        .side{ grid-template-columns:1fr; }
+        .tl-labels{ width:94px; }
+        .tl-label{ font-size:12px; }
+        .time-label{ min-width:0; }
+        .top-actions .btn{ flex:1 1 auto; }
+        .viewport-box{ min-height:0; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="topbar">
+        <div>
+          <h1>Previz Scene Editor</h1>
+          <p class="sub">9 second sci-fi previz &middot; edit the scene, export scene.json or a standalone player</p>
+        </div>
+        <div class="top-actions">
+          <button id="btnImport" class="btn" type="button">Import scene.json</button>
+          <input type="file" id="fileInput" accept=".json,application/json" hidden />
+          <button id="btnReset" class="btn" type="button">Reset to built-in</button>
+          <button id="btnExportJson" class="btn btn-primary" type="button">Export scene.json</button>
+          <button id="btnExportCues" class="btn" type="button">Export cue sheet</button>
+          <button id="btnExportHtml" class="btn btn-violet" type="button">Export standalone HTML</button>
+          <label class="blip-toggle"><input type="checkbox" id="chkBlips" /> Marker blips</label>
+        </div>
+      </header>
+      <p id="statusLine" class="status" role="status"></p>
+
+      <div class="layout">
+        <section class="card vp-card">
+          <div class="vp-stage"><div id="gl" class="viewport-box"></div></div>
+          <div id="currentLine" class="current-line upcoming"><span>No script entries yet.</span></div>
+          <div class="transport">
+            <button id="btnPlay" class="btn btn-primary" type="button">Play</button>
+            <span id="timeLabel" class="time-label">t = 0.00s / 9.00s</span>
+            <input id="scrub" type="range" min="0" max="9" step="0.01" value="0" aria-label="Scrub timeline" />
+            <div class="seg" role="group" aria-label="Camera mode">
+              <button id="btnCamScene" class="seg-btn active" type="button">Scene camera</button>
+              <button id="btnCamFree" class="seg-btn" type="button">Free camera</button>
+            </div>
+          </div>
+          <p class="hint">Click an element in the viewport to select it. In free camera mode, drag to orbit and scroll to zoom.</p>
+        </section>
+
+        <aside class="side">
+          <section class="card">
+            <h2>Legend</h2>
+            <ul id="legendList" class="legend"></ul>
+          </section>
+
+          <section class="card">
+            <div class="card-head"><h2>Elements</h2><span id="elCount" class="badge"></span></div>
+            <div id="elList" class="el-list"></div>
+          </section>
+
+          <section class="card">
+            <h2>Add element</h2>
+            <label class="fld"><span>Name</span><input id="newName" type="text" placeholder="New element" /></label>
+            <label class="fld"><span>Type</span>
+              <select id="newType">
+                <option value="box">Box</option>
+                <option value="plane">Flat plane</option>
+                <option value="capsule">Capsule (with nose)</option>
+              </select>
+            </label>
+            <div class="fld"><span>Colour</span><div id="newSwatches" class="swatches"></div></div>
+            <label class="fld"><span>Custom colour</span><input id="newColor" type="color" value="#7B61FF" /></label>
+            <button id="btnAddEl" class="btn btn-primary wide" type="button">Add element</button>
+          </section>
+
+          <section class="card">
+            <div class="card-head"><h2>Keyframe editor</h2><span id="edBadge" class="badge">Nothing selected</span></div>
+            <p id="edEmpty" class="hint" style="margin-top:0">Select a keyframe dot on the timeline, an element above, or a camera key below.</p>
+            <div id="edBody" hidden>
+              <div class="ed-actions">
+                <button id="btnAddKey" class="btn btn-small" type="button">Add key at playhead</button>
+                <button id="btnDupKey" class="btn btn-small" type="button">Duplicate key</button>
+                <button id="btnDelKey" class="btn btn-small btn-danger" type="button">Delete key</button>
+              </div>
+              <label class="fld"><span>Time (s)</span><input id="kTime" type="number" step="0.01" min="0" /></label>
+              <div class="fld"><span>Position x / y / z</span>
+                <div class="tri">
+                  <input id="kPosX" type="number" step="0.1" aria-label="Position X" />
+                  <input id="kPosY" type="number" step="0.1" aria-label="Position Y" />
+                  <input id="kPosZ" type="number" step="0.1" aria-label="Position Z" />
+                </div>
+              </div>
+              <div class="fld" id="rowLook" hidden><span>Look at x / y / z</span>
+                <div class="tri">
+                  <input id="kLookX" type="number" step="0.1" aria-label="Look at X" />
+                  <input id="kLookY" type="number" step="0.1" aria-label="Look at Y" />
+                  <input id="kLookZ" type="number" step="0.1" aria-label="Look at Z" />
+                </div>
+              </div>
+              <div class="fld" id="rowRot"><span>Rotation Y / facing (degrees)</span><input id="kRotY" type="number" step="1" /></div>
+              <div class="fld" id="rowScale"><span>Scale x / y / z</span>
+                <div class="tri">
+                  <input id="kScaleX" type="number" step="0.05" aria-label="Scale X" />
+                  <input id="kScaleY" type="number" step="0.05" aria-label="Scale Y" />
+                  <input id="kScaleZ" type="number" step="0.05" aria-label="Scale Z" />
+                </div>
+              </div>
+              <label class="check" id="rowVisible"><input id="kVisible" type="checkbox" /> Visible at this keyframe</label>
+              <div id="elActions" hidden>
+                <hr class="sep" />
+                <label class="fld"><span>Element name</span><input id="edName" type="text" /></label>
+                <label class="fld"><span>Element colour</span><input id="edColor" type="color" /></label>
+                <div class="ed-actions">
+                  <button id="btnHideEl" class="btn btn-small" type="button">Hide / show all keys</button>
+                  <button id="btnDupEl" class="btn btn-small" type="button">Duplicate element</button>
+                  <button id="btnDelEl" class="btn btn-small btn-danger" type="button">Delete element</button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-head"><h2>Camera</h2><span class="badge violet">Animated camera</span></div>
+            <div id="camKeys" class="cam-keys"></div>
+            <button id="btnAddCamKey" class="btn btn-small" type="button">Add camera key at playhead</button>
+            <p class="hint">Select a camera key chip or a violet timeline dot to edit its time, position and look-at target in the keyframe editor.</p>
+          </section>
+
+          <section class="card">
+            <div class="card-head"><h2>Marker</h2><span id="mkBadge" class="badge">None selected</span></div>
+            <div class="ed-actions" style="margin-top:0">
+              <button id="btnAddSoundMarker" class="btn btn-small" type="button">Add sound marker at playhead</button>
+              <button id="btnAddVfxMarker" class="btn btn-small" type="button">Add VFX marker at playhead</button>
+            </div>
+            <p id="mkEmpty" class="hint" style="margin-top:0">Click a diamond in the Markers lane of the timeline to edit it. Sound markers are violet on the upper row, VFX markers are amber on the lower row. Markers are notes only and never appear in the 3D scene.</p>
+            <div id="mkBody" hidden>
+              <label class="fld"><span>Time (s)</span><input id="mTime" type="number" step="0.01" min="0" /></label>
+              <div class="fld"><span>Type</span>
+                <div class="seg" role="group" aria-label="Marker type">
+                  <button id="mTypeSound" class="seg-btn" type="button">Sound</button>
+                  <button id="mTypeVfx" class="seg-btn" type="button">VFX</button>
+                </div>
+              </div>
+              <label class="fld"><span>Name</span><input id="mName" type="text" /></label>
+              <label class="fld"><span>Note</span><input id="mNote" type="text" /></label>
+              <div class="tri" style="grid-template-columns:1fr 1fr">
+                <label class="fld"><span>Duration (s)</span><input id="mDuration" type="number" step="0.1" min="0" /></label>
+                <label class="fld"><span>Intensity (1 to 5)</span><input id="mIntensity" type="number" step="1" min="1" max="5" /></label>
+              </div>
+              <div class="ed-actions">
+                <button id="btnDupMarker" class="btn btn-small" type="button">Duplicate marker</button>
+                <button id="btnDelMarker" class="btn btn-small btn-danger" type="button">Delete marker</button>
+              </div>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-head"><h2>Script</h2><span id="scriptCount" class="badge"></span></div>
+            <div id="scriptList" class="script-list"></div>
+            <button id="btnAddScript" class="btn btn-small" type="button">Add script entry at playhead</button>
+            <p id="scEmpty" class="hint">Select a script entry above to edit it. Use speaker DIRECTION for stage directions.</p>
+            <div id="scBody" hidden>
+              <hr class="sep" />
+              <label class="fld"><span>Time (s)</span><input id="sTime" type="number" step="0.01" min="0" /></label>
+              <label class="fld"><span>Speaker</span><input id="sSpeaker" type="text" /></label>
+              <label class="fld"><span>Line</span><textarea id="sLine" rows="3"></textarea></label>
+              <div class="ed-actions">
+                <button id="btnDupScript" class="btn btn-small" type="button">Duplicate entry</button>
+                <button id="btnDelScript" class="btn btn-small btn-danger" type="button">Delete entry</button>
+              </div>
+            </div>
+          </section>
+
+          <section class="card">
+            <h2>Changes vs loaded scene</h2>
+            <div id="diffSummary" class="diff"></div>
+          </section>
+        </aside>
+
+      <section class="card timeline-card">
+        <div class="card-head"><h2>Timeline</h2><span class="badge" id="tlBadge">0 to 9s &middot; 24 fps</span></div>
+        <div class="tl-wrap">
+          <div class="tl-labels" id="tlLabels"></div>
+          <div class="tl-tracks" id="tlTracks"><div class="tl-playhead" id="tlPlayhead"></div></div>
+        </div>
+        <p class="hint">Drag a dot sideways to move a keyframe in time. Click or drag on a track to scrub. The coral line is the playhead.</p>
+      </section>
+      </div>
+    </div>
+    <div id="dropOverlay" class="drop-overlay" hidden>Drop a scene.json file to load it</div>
+
+    <script src="three.min.js"></script>
+    <script>
+'use strict';
+/* ============================== helpers ============================== */
+function $(id){ return document.getElementById(id); }
+function clone(o){ return JSON.parse(JSON.stringify(o)); }
+function clamp(v,a,b){ return Math.min(b, Math.max(a, v)); }
+function r2(v){ return Math.round(v*100)/100; }
+function lerp(a,b,f){ return a+(b-a)*f; }
+function smooth(f){ return f*f*(3-2*f); }
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function setStatus(msg, isErr){
+  var el = $('statusLine'); el.textContent = msg || ''; el.className = 'status' + (isErr ? ' err' : '');
+}
+
+/* ============================== legend ============================== */
+var LEGEND = [
+  { color:'#808080', meaning:'Deck and floor' },
+  { color:'#5f7086', meaning:'Slate structures' },
+  { color:'#1f9e8f', meaning:'Crates and props' },
+  { color:'#d6d6d6', meaning:'Shuttle body' },
+  { color:'#ffd400', meaning:'Ramp and doors' },
+  { color:'#ff00e5', meaning:'Energy bolts' },
+  { color:'#ff2222', meaning:'Nova, the hero' },
+  { color:'#ff8200', meaning:'Raiders' }
+];
+function meaningFor(color){
+  var c = String(color||'').toLowerCase();
+  for (var i=0;i<LEGEND.length;i++) if (LEGEND[i].color.toLowerCase()===c) return LEGEND[i].meaning;
+  return '';
+}
+
+/* ============================== built-in scene ============================== */
+function K(t,pos,rotY,scale,visible){
+  return { t:t, pos:pos, rotY:rotY||0, scale:scale||[1,1,1], visible:visible===undefined?true:visible };
+}
+function E(id,name,type,color,size,keys,rotX){
+  var e = { id:id, name:name, type:type, color:color, size:size, keys:keys };
+  if (rotX) e.rotX = rotX;
+  return e;
+}
+function makeBuiltin(){
+  return {
+    duration: 9, fps: 24,
+    camera: { keys: [
+      { t:0,   pos:[-4.5,1.7,13], lookAt:[0,1.2,-6] },
+      { t:4.5, pos:[-1.5,1.9,7],  lookAt:[2,1,-2] },
+      { t:9,   pos:[1.2,2.1,3.5], lookAt:[4,1.4,8.5] }
+    ]},
+    elements: [
+      E('deck','Deck','plane','#808080',[12,40],[ K(0,[0,0,0]) ],-90),
+      E('wall-l','Back wall left','box','#5f7086',[4,5,0.5],[ K(0,[-4,2.5,-19]) ]),
+      E('wall-r','Back wall right','box','#5f7086',[4,5,0.5],[ K(0,[4,2.5,-19]) ]),
+      E('wall-t','Back wall top','box','#5f7086',[4,1,0.5],[ K(0,[0,4.5,-19]) ]),
+      E('door-l','Airlock door left','box','#5f7086',[2,4,0.3],[ K(0,[-1,2,-19]), K(1,[-3,2,-19]), K(9,[-3,2,-19]) ]),
+      E('door-r','Airlock door right','box','#5f7086',[2,4,0.3],[ K(0,[1,2,-19]), K(1,[3,2,-19]), K(9,[3,2,-19]) ]),
+      E('crate-a','Crate A','box','#1f9e8f',[2,1.2,1],[ K(0,[2.5,0.6,-2]) ]),
+      E('crate-b','Crate B','box','#1f9e8f',[1.4,0.8,1],[ K(0,[3.2,0.4,0.5]) ]),
+      E('crate-c','Crate C','box','#1f9e8f',[2,1.5,1],[ K(0,[-3,0.75,-6]) ]),
+      E('shuttle-body','Shuttle body','box','#d6d6d6',[2.2,2,3.2],[ K(0,[4,1,9.1]) ]),
+      E('shuttle-nose','Shuttle nose','box','#d6d6d6',[1.8,1.2,1.8],[ K(0,[4,0.6,11.6]) ]),
+      E('ramp','Shuttle ramp','plane','#ffd400',[1.4,2.06],[ K(0,[4,0.5,6.5]) ],74.5),
+      E('shuttle-door','Shuttle door','plane','#ffd400',[1.3,1.7],[ K(0,[4.95,1,7.44]), K(8.7,[4.95,1,7.44]), K(9,[4,1,7.44]) ]),
+      E('gantry-beam','Gantry beam','box','#5f7086',[12.4,0.4,0.4],[ K(0,[0,5,-10]) ]),
+      E('gantry-l','Gantry post left','box','#5f7086',[0.4,5,0.4],[ K(0,[-6,2.5,-10]) ]),
+      E('gantry-r','Gantry post right','box','#5f7086',[0.4,5,0.4],[ K(0,[6,2.5,-10]) ]),
+      /* Capsule keys: source tracks are feet positions (y=0 on deck). The editor
+         capsule is 1.8 tall and positioned by its centre, so each key Y is
+         feetY + 0.9 * scaleY, keeping the feet exactly on the source track. */
+      E('nova','Nova','capsule','#ff2222',[0.55,1.8,0.55],[
+        K(0,[-5,0.9,6],137), K(3,[1.8,0.9,-1.2],137),
+        K(3.4,[1.92,0.61,-1.15],137,[1,0.68,1]), K(4,[2.15,0.61,-1.05],137,[1,0.68,1]),
+        K(4.5,[2.15,0.61,-1.05],174.6,[1,0.68,1]), K(4.8,[2.15,0.67,-1.05],192,[1,0.75,1]),
+        K(5.5,[2.15,0.9,-1.05],192), K(5.85,[2.78,2.25,0.23],33.1), K(5.9,[2.91,2.22,0.5],26),
+        K(6.2,[3.4,0.9,1.5],26), K(7.5,[3.8,0.9,5.4],6), K(7.65,[4,0.9,5.6],5.7),
+        K(8.3,[4,1.9,7.4],1.6), K(8.55,[4,1.2,8.2],0.3), K(8.7,[4,1.2,8.8],0),
+        K(8.85,[4,1.2,8.8],0,[1,1,1],false), K(9,[4,1.2,8.8],0,[1,1,1],false)
+      ]),
+      E('raider-1','Raider 1','capsule','#ff8200',[0.55,1.8,0.55],[
+        K(0,[-0.8,0.9,-20.5],0), K(1,[-0.8,0.9,-20.5],0), K(3.5,[-1.5,0.9,-11],0),
+        K(5.5,[-1.5,0.9,-11],24), K(7,[-1.5,0.9,-11],24), K(7.6,[-1.4,0.9,-10.25],16),
+        K(8.2,[-1.3,0.9,-9.5],16), K(9,[-1.3,0.9,-9.5],16)
+      ]),
+      E('raider-2','Raider 2','capsule','#ff8200',[0.55,1.8,0.55],[
+        K(0,[0.8,0.9,-20.5],0), K(1,[0.8,0.9,-20.5],0), K(3.5,[1.5,0.9,-11],0),
+        K(5.5,[1.5,0.9,-11],6), K(7,[1.5,0.9,-11],6), K(7.6,[1.6,0.9,-10.25],7),
+        K(8.2,[1.7,0.9,-9.5],7), K(9,[1.7,0.9,-9.5],7)
+      ]),
+      E('bolt-1','Bolt 1','box','#ff00e5',[0.06,0.06,1.0],[
+        K(0,[-1.5,1.4,-11],25,[1,1,1],false), K(4.5,[-1.5,1.4,-11],25), K(4.75,[2.5,0.9,-2.5],25), K(4.76,[2.5,0.9,-2.5],25,[1,1,1],false)
+      ]),
+      E('bolt-2','Bolt 2','box','#ff00e5',[0.06,0.06,1.0],[
+        K(0,[1.5,1.4,-11],2,[1,1,1],false), K(6.5,[1.5,1.4,-11],2), K(6.75,[2,0.08,4],2), K(6.76,[2,0.08,4],2,[1,1,1],false)
+      ])
+    ],
+    markers: [
+      { id:'mk-airlock-whoosh', t:0.0, type:'sound', name:'Airlock door whoosh', note:'heavy doors slide apart, air hiss', duration:1.0, intensity:3 },
+      { id:'mk-airlock-light', t:0.0, type:'vfx', name:'Airlock light spill', note:'light spills from opening as doors part', duration:1.0, intensity:2 },
+      { id:'mk-slide-scrape', t:3.2, type:'sound', name:'Slide scrape', note:'Nova slides on deck into cover', duration:0.8, intensity:2 },
+      { id:'mk-bolt1-zap', t:4.5, type:'sound', name:'Bolt 1 zap', note:'sharp energy crack from Raider 1', duration:0.3, intensity:4 },
+      { id:'mk-bolt1-flash', t:4.5, type:'vfx', name:'Bolt 1 flash and impact sparks', note:'magenta flash, sparks off Crate A', duration:0.4, intensity:4 },
+      { id:'mk-vault-motion', t:5.8, type:'vfx', name:'Vault motion', note:'Nova arcs over Crate A, slight motion emphasis', duration:0.7, intensity:2 },
+      { id:'mk-bolt2-zap', t:6.5, type:'sound', name:'Bolt 2 zap, miss', note:'zap past Nova, sizzle hit on deck', duration:0.3, intensity:4 },
+      { id:'mk-bolt2-scorch', t:6.5, type:'vfx', name:'Bolt 2 deck scorch', note:'scorch mark and sparks at (2.0, 0, 4.0)', duration:0.5, intensity:3 },
+      { id:'mk-ramp-steps', t:7.8, type:'sound', name:'Ramp footsteps', note:'fast steps up metal ramp', duration:0.9, intensity:2 },
+      { id:'mk-door-clunk', t:8.7, type:'sound', name:'Shuttle door clunk', note:'door slides shut, solid clunk', duration:0.3, intensity:3 }
+    ],
+    script: [
+      { id:'sc-0', t:0.0, speaker:'DIRECTION', line:'Airlock doors slide open. Two raiders inside.' },
+      { id:'sc-1', t:1.0, speaker:'DIRECTION', line:'Nova sprints diagonally across the deck toward Crate A.' },
+      { id:'sc-2', t:3.0, speaker:'DIRECTION', line:'Nova slides into cover behind Crate A.' },
+      { id:'sc-3', t:4.5, speaker:'DIRECTION', line:'Raider 1 fires. Bolt hits Crate A.' },
+      { id:'sc-4', t:5.5, speaker:'DIRECTION', line:'Nova vaults Crate A and runs for the shuttle ramp.' },
+      { id:'sc-5', t:6.5, speaker:'DIRECTION', line:'Raider 2 fires and misses, bolt scorches the deck.' },
+      { id:'sc-6', t:7.0, speaker:'DIRECTION', line:'Raiders start pursuit.' },
+      { id:'sc-7', t:7.5, speaker:'DIRECTION', line:'Nova runs up the ramp into the shuttle.' },
+      { id:'sc-8', t:8.7, speaker:'DIRECTION', line:'Shuttle door slides shut. End.' }
+    ]
+  };
+}
+var BUILTIN = makeBuiltin();
+
+/* ============================== state ============================== */
+var scene = clone(BUILTIN);
+var baseline = clone(BUILTIN);
+var currentTime = 0;
+var playing = false;
+var camMode = 'scene';
+var sel = null;        /* {kind:'el', id, key} or {kind:'cam', key} */
+var selElId = null;
+var selMarkerId = null;
+var selScriptId = null;
+var blipsOn = false;
+var audioCtx = null;
+var prevTime = 0;
+var idCounter = 0;
+function genId(prefix){ idCounter++; return prefix + '-' + Date.now().toString(36) + '-' + idCounter; }
+function findEl(id){ for (var i=0;i<scene.elements.length;i++) if (scene.elements[i].id===id) return scene.elements[i]; return null; }
+function findMarker(id){ var ms = scene.markers||[]; for (var i=0;i<ms.length;i++) if (ms[i].id===id) return ms[i]; return null; }
+function findScript(id){ var ss = scene.script||[]; for (var i=0;i<ss.length;i++) if (ss[i].id===id) return ss[i]; return null; }
+function sortedMarkers(){ return (scene.markers||[]).slice().sort(function(a,b){ return a.t-b.t; }); }
+function sortedScript(){ return (scene.script||[]).slice().sort(function(a,b){ return a.t-b.t; }); }
+function markerColor(type){ return type==='vfx' ? '#EFA00C' : '#7B61FF'; }
+
+/* ============================== sampling ============================== */
+function keyState(k){
+  return { pos:k.pos.slice(), rotY:k.rotY||0, scale:(k.scale||[1,1,1]).slice(), visible:k.visible!==false };
+}
+function sampleElKey(keys,t){
+  if (!keys || !keys.length) return null;
+  if (t<=keys[0].t) return keyState(keys[0]);
+  var last = keys[keys.length-1];
+  if (t>=last.t) return keyState(last);
+  for (var i=0;i<keys.length-1;i++){
+    var a=keys[i], b=keys[i+1];
+    if (t>=a.t && t<=b.t){
+      var f = b.t>a.t ? (t-a.t)/(b.t-a.t) : 0, s = smooth(f);
+      var as = keyState(a), bs = keyState(b);
+      return {
+        pos:[lerp(as.pos[0],bs.pos[0],s), lerp(as.pos[1],bs.pos[1],s), lerp(as.pos[2],bs.pos[2],s)],
+        rotY:lerp(as.rotY,bs.rotY,s),
+        scale:[lerp(as.scale[0],bs.scale[0],s), lerp(as.scale[1],bs.scale[1],s), lerp(as.scale[2],bs.scale[2],s)],
+        visible:as.visible
+      };
+    }
+  }
+  return keyState(last);
+}
+function sampleCamKey(t){
+  var keys = scene.camera.keys;
+  if (!keys || !keys.length) return null;
+  function st(k){ return { pos:k.pos.slice(), lookAt:(k.lookAt||[0,1,0]).slice() }; }
+  if (t<=keys[0].t) return st(keys[0]);
+  var last = keys[keys.length-1];
+  if (t>=last.t) return st(last);
+  for (var i=0;i<keys.length-1;i++){
+    var a=keys[i], b=keys[i+1];
+    if (t>=a.t && t<=b.t){
+      var f = b.t>a.t ? (t-a.t)/(b.t-a.t) : 0, s = smooth(f);
+      return {
+        pos:[lerp(a.pos[0],b.pos[0],s), lerp(a.pos[1],b.pos[1],s), lerp(a.pos[2],b.pos[2],s)],
+        lookAt:[lerp(a.lookAt[0],b.lookAt[0],s), lerp(a.lookAt[1],b.lookAt[1],s), lerp(a.lookAt[2],b.lookAt[2],s)]
+      };
+    }
+  }
+  return st(last);
+}
+
+/* ============================== three.js viewport ============================== */
+var renderer=null, threeScene=null, camScene=null, camFree=null, raycaster=null;
+var meshes = {};
+var freeCam = { theta:0.65, phi:1.02, radius:27, target:null };
+var threeOK = (typeof THREE !== 'undefined');
+
+function buildMesh(el){
+  var g = new THREE.Group();
+  var color = new THREE.Color(el.color);
+  if (el.type==='box'){
+    var mat = new THREE.MeshLambertMaterial({ color:color });
+    g.add(new THREE.Mesh(new THREE.BoxGeometry(el.size[0], el.size[1], el.size[2]), mat));
+  } else if (el.type==='plane'){
+    var pmat = new THREE.MeshLambertMaterial({ color:color, side:THREE.DoubleSide });
+    g.add(new THREE.Mesh(new THREE.PlaneGeometry(el.size[0], el.size[1]), pmat));
+  } else if (el.type==='capsule'){
+    var bmat = new THREE.MeshLambertMaterial({ color:color });
+    var r = el.size[0]/2, cyl = Math.max(0.05, el.size[1]-el.size[0]);
+    var body = new THREE.Mesh(new THREE.CylinderGeometry(r, r, cyl, 20), bmat); g.add(body);
+    var top = new THREE.Mesh(new THREE.SphereGeometry(r, 20, 14), bmat); top.position.y = cyl/2; g.add(top);
+    var bot = new THREE.Mesh(new THREE.SphereGeometry(r, 20, 14), bmat); bot.position.y = -cyl/2; g.add(bot);
+    var nmat = new THREE.MeshLambertMaterial({ color:color.clone().multiplyScalar(0.65) });
+    var nose = new THREE.Mesh(new THREE.ConeGeometry(r*0.5, r*1.2, 16), nmat);
+    nose.rotation.x = Math.PI/2; nose.position.set(0, cyl/2, r + r*0.45); g.add(nose);
+  }
+  if (el.rotX) g.rotation.x = el.rotX * Math.PI/180;
+  g.traverse(function(o){ o.userData.elId = el.id; });
+  return g;
+}
+function rebuildMesh(el){
+  if (!threeOK) return;
+  var old = meshes[el.id];
+  if (old) threeScene.remove(old);
+  var m = buildMesh(el);
+  meshes[el.id] = m; threeScene.add(m);
+}
+function rebuildAllMeshes(){
+  if (!threeOK) return;
+  for (var id in meshes) threeScene.remove(meshes[id]);
+  meshes = {};
+  scene.elements.forEach(function(el){ var m = buildMesh(el); meshes[el.id] = m; threeScene.add(m); });
+}
+function updateFreeCam(){
+  if (!threeOK) return;
+  var sp = Math.sin(freeCam.phi);
+  camFree.position.set(
+    freeCam.target.x + freeCam.radius*sp*Math.sin(freeCam.theta),
+    freeCam.target.y + freeCam.radius*Math.cos(freeCam.phi),
+    freeCam.target.z + freeCam.radius*sp*Math.cos(freeCam.theta)
+  );
+  camFree.lookAt(freeCam.target);
+}
+function initThree(){
+  var box = $('gl');
+  if (!threeOK){
+    box.innerHTML = '<div class="gl-fallback">The 3D viewport needs Three.js, which could not be loaded from the CDN. The timeline, panels, import and export still work.</div>';
+    return;
+  }
+  try {
+    renderer = new THREE.WebGLRenderer({ antialias:true });
+  } catch(err) {
+    threeOK = false;
+    box.innerHTML = '<div class="gl-fallback">The 3D viewport needs WebGL, which this browser could not provide. The timeline, panels, import and export still work.</div>';
+    return;
+  }
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1, 2));
+  box.appendChild(renderer.domElement);
+  renderer.domElement.style.touchAction = 'none';
+  threeScene = new THREE.Scene();
+  threeScene.background = new THREE.Color(0x060A14);
+  camScene = new THREE.PerspectiveCamera(55, 1, 0.1, 300);
+  camFree = new THREE.PerspectiveCamera(55, 1, 0.1, 300);
+  freeCam.target = new THREE.Vector3(0, 1, -2);
+  threeScene.add(new THREE.AmbientLight(0xffffff, 0.75));
+  var dl = new THREE.DirectionalLight(0xffffff, 0.55); dl.position.set(6, 12, 8); threeScene.add(dl);
+  var dl2 = new THREE.DirectionalLight(0xffffff, 0.25); dl2.position.set(-8, 6, -10); threeScene.add(dl2);
+  raycaster = new THREE.Raycaster();
+  updateFreeCam();
+  function resize(){
+    var w = box.clientWidth, h = box.clientHeight;
+    if (!w || !h) return;
+    renderer.setSize(w, h, false);
+    renderer.domElement.style.width = '100%'; renderer.domElement.style.height = '100%';
+    camScene.aspect = w/h; camScene.updateProjectionMatrix();
+    camFree.aspect = w/h; camFree.updateProjectionMatrix();
+    renderFrame();
+  }
+  if (window.ResizeObserver) new ResizeObserver(resize).observe(box);
+  window.addEventListener('resize', resize);
+  resize();
+
+  /* pointer: click to select, drag to orbit in free mode, wheel zoom in free mode */
+  var pDown = null, pMoved = false;
+  var cvs = renderer.domElement;
+  cvs.addEventListener('pointerdown', function(e){
+    pDown = { x:e.clientX, y:e.clientY }; pMoved = false;
+    try { cvs.setPointerCapture(e.pointerId); } catch(err){}
+  });
+  cvs.addEventListener('pointermove', function(e){
+    if (!pDown) return;
+    var dx = e.clientX - pDown.x, dy = e.clientY - pDown.y;
+    if (Math.abs(e.clientX - (pDown.sx||pDown.x)) > 4 || Math.abs(e.clientY - (pDown.sy||pDown.y)) > 4) pMoved = true;
+    if (camMode==='free'){
+      freeCam.theta -= dx*0.006;
+      freeCam.phi = clamp(freeCam.phi - dy*0.006, 0.15, 1.52);
+      pDown = { x:e.clientX, y:e.clientY, sx:pDown.sx||pDown.x, sy:pDown.sy||pDown.y };
+      updateFreeCam(); renderFrame();
+    }
+  });
+  cvs.addEventListener('pointerup', function(e){
+    if (pDown && !pMoved) pickElement(e);
+    pDown = null;
+  });
+  cvs.addEventListener('wheel', function(e){
+    if (camMode!=='free') return;
+    e.preventDefault();
+    freeCam.radius = clamp(freeCam.radius * (1 + e.deltaY*0.001), 4, 80);
+    updateFreeCam(); renderFrame();
+  }, { passive:false });
+}
+function pickElement(e){
+  if (!threeOK || !renderer) return;
+  var rect = renderer.domElement.getBoundingClientRect();
+  var mouse = new THREE.Vector2(
+    ((e.clientX-rect.left)/rect.width)*2-1,
+    -((e.clientY-rect.top)/rect.height)*2+1
+  );
+  raycaster.setFromCamera(mouse, camMode==='free' ? camFree : camScene);
+  var hits = raycaster.intersectObjects(threeScene.children, true);
+  for (var i=0;i<hits.length;i++){
+    var id = hits[i].object.userData.elId;
+    if (id && findEl(id)){ selectElement(id); return; }
+  }
+}
+function renderFrame(){
+  if (!renderer) return;
+  renderer.render(threeScene, camMode==='free' ? camFree : camScene);
+}
+
+/* ============================== applying time ============================== */
+function applyTime(){
+  if (threeOK && renderer){
+    scene.elements.forEach(function(el){
+      var s = sampleElKey(el.keys, currentTime), m = meshes[el.id];
+      if (!m || !s) return;
+      m.position.set(s.pos[0], s.pos[1], s.pos[2]);
+      m.rotation.y = s.rotY * Math.PI/180;
+      m.scale.set(s.scale[0], s.scale[1], s.scale[2]);
+      m.visible = s.visible;
+    });
+    var ck = sampleCamKey(currentTime);
+    if (ck){
+      camScene.position.set(ck.pos[0], ck.pos[1], ck.pos[2]);
+      camScene.lookAt(ck.lookAt[0], ck.lookAt[1], ck.lookAt[2]);
+    }
+    renderFrame();
+  }
+  updateTransport();
+}
+function updateTransport(){
+  $('timeLabel').textContent = 't = ' + currentTime.toFixed(2) + 's / ' + scene.duration.toFixed(2) + 's · frame ' + Math.round(currentTime*scene.fps);
+  var sc = $('scrub');
+  if (document.activeElement !== sc) sc.value = currentTime;
+  var ph = $('tlPlayhead');
+  if (ph) ph.style.left = (scene.duration ? (currentTime/scene.duration*100) : 0) + '%';
+  prevTime = currentTime;
+  updateCurrentLine();
+}
+function updateCurrentLine(){
+  var el = $('currentLine');
+  if (!el) return;
+  var entries = sortedScript();
+  if (!entries.length){
+    el.className = 'current-line upcoming';
+    el.innerHTML = '<span>No script entries yet. Add one in the Script panel.</span>';
+    el.title = '';
+    return;
+  }
+  var cur = null, next = null;
+  for (var i=0;i<entries.length;i++){
+    if (entries[i].t <= currentTime + 0.001) cur = entries[i];
+    else { next = entries[i]; break; }
+  }
+  if (cur){
+    el.className = 'current-line';
+    el.innerHTML = '<span class="cl-speaker">' + esc(cur.speaker) + '</span><span class="cl-text">' + esc(cur.line) + '</span>';
+    el.title = cur.speaker + ': ' + cur.line;
+  } else if (next){
+    el.className = 'current-line upcoming';
+    el.innerHTML = '<span class="cl-tag">Next</span><span class="cl-speaker">' + esc(next.speaker) + '</span><span class="cl-text">' + esc(next.line) + '</span>';
+    el.title = 'Next: ' + next.speaker + ': ' + next.line;
+  }
+}
+var lastTs = 0;
+function loop(ts){
+  requestAnimationFrame(loop);
+  if (!lastTs) lastTs = ts;
+  var dt = (ts-lastTs)/1000; lastTs = ts;
+  if (playing){
+    var before = currentTime;
+    currentTime += dt;
+    if (currentTime >= scene.duration) currentTime = scene.duration ? currentTime % scene.duration : 0;
+    checkBlips(before, currentTime);
+    applyTime();
+  }
+}
+/* Marker blips: sound only, only while playing, only when the header toggle is on. */
+function ensureAudio(){
+  if (!audioCtx){
+    try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch(err){ audioCtx = null; }
+  }
+  if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+}
+function playBlip(intensity){
+  if (!audioCtx) return;
+  var t0 = audioCtx.currentTime;
+  var osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+  osc.type = 'sine';
+  osc.frequency.value = 480 + clamp(intensity || 3, 1, 5) * 130;
+  gain.gain.setValueAtTime(0.0001, t0);
+  gain.gain.exponentialRampToValueAtTime(0.16, t0 + 0.012);
+  gain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.11);
+  osc.connect(gain); gain.connect(audioCtx.destination);
+  osc.start(t0); osc.stop(t0 + 0.13);
+}
+function checkBlips(prev, now){
+  if (!blipsOn || !audioCtx || prev === now) return;
+  (scene.markers || []).forEach(function(m){
+    if (m.type !== 'sound') return;
+    var crossed = prev < now ? (m.t > prev && m.t <= now) : (m.t > prev || m.t <= now);
+    if (crossed) playBlip(m.intensity);
+  });
+}
+
+/* ============================== legend + element list ============================== */
+function buildLegend(){
+  $('legendList').innerHTML = LEGEND.map(function(l){
+    return '<li><span class="swatch" style="background:' + l.color + '"></span><span class="hex">' + l.color + '</span><span class="mean">' + esc(l.meaning) + '</span></li>';
+  }).join('');
+}
+function buildElList(){
+  $('elCount').textContent = scene.elements.length + (scene.elements.length===1 ? ' element' : ' elements');
+  var html = scene.elements.map(function(el){
+    var mean = meaningFor(el.color);
+    return '<button type="button" class="el-row' + (el.id===selElId ? ' sel' : '') + '" data-el="' + esc(el.id) + '">' +
+      '<span class="swatch" style="background:' + esc(el.color) + '"></span>' +
+      '<span><span class="el-name">' + esc(el.name) + '</span><br><span class="el-type">' + esc(el.type) + ' · ' + el.keys.length + (el.keys.length===1?' key':' keys') + '</span></span>' +
+      (mean ? '<span class="el-meaning">' + esc(mean) + '</span>' : '') + '</button>';
+  }).join('');
+  var list = $('elList');
+  list.innerHTML = html || '<p class="hint" style="margin-top:0">No elements. Add one below.</p>';
+  Array.prototype.forEach.call(list.querySelectorAll('.el-row'), function(row){
+    row.addEventListener('click', function(){ selectElement(row.getAttribute('data-el')); });
+  });
+}
+function nearestKey(el, t){
+  var best = null, bd = Infinity;
+  el.keys.forEach(function(k){ var d = Math.abs(k.t-t); if (d<bd){ bd=d; best=k; } });
+  return best;
+}
+function selectElement(id){
+  var el = findEl(id);
+  if (!el) return;
+  selElId = id;
+  sel = { kind:'el', id:id, key:nearestKey(el, currentTime) };
+  buildElList(); buildTimeline(); buildCamChips(); showEditor();
+}
+
+/* ============================== timeline ============================== */
+function buildTimeline(){
+  var labels = $('tlLabels'), tracks = $('tlTracks'), playhead = $('tlPlayhead');
+  labels.innerHTML = ''; tracks.innerHTML = '';
+  var rl = document.createElement('div'); rl.className = 'tl-ruler-label'; rl.textContent = 'Track'; labels.appendChild(rl);
+  var ruler = document.createElement('div'); ruler.className = 'tl-ruler';
+  for (var s=0; s<=Math.floor(scene.duration); s++){
+    var tick = document.createElement('span'); tick.className = 'tick';
+    tick.style.left = (s/scene.duration*100) + '%'; tick.textContent = s + 's';
+    ruler.appendChild(tick);
+  }
+  tracks.appendChild(ruler);
+  buildMarkerLane();
+  addTrackRow('Camera', '#7B61FF', scene.camera.keys, function(k){ return { kind:'cam', key:k }; });
+  scene.elements.forEach(function(el){
+    addTrackRow(el.name, el.color, el.keys, function(k){ return { kind:'el', id:el.id, key:k }; });
+  });
+  tracks.appendChild(playhead);
+  $('tlBadge').textContent = '0 to ' + scene.duration + 's · ' + scene.fps + ' fps';
+  updateTransport();
+}
+function buildMarkerLane(){
+  var lab = document.createElement('div'); lab.className = 'tl-label tl-label-markers'; lab.title = 'Sound markers on the upper row, VFX markers on the lower row';
+  var lg = document.createElement('span');
+  lg.innerHTML = '<span class="mk-d" style="background:#7B61FF"></span><span class="mk-d" style="background:#EFA00C"></span>';
+  lab.appendChild(lg);
+  lab.appendChild(document.createTextNode('Markers'));
+  $('tlLabels').appendChild(lab);
+  var tr = document.createElement('div'); tr.className = 'tl-track marker-track';
+  (scene.markers || []).forEach(function(m){
+    if (m.duration > 0.6 && scene.duration > 0){
+      var bar = document.createElement('span'); bar.className = 'tl-marker-bar ' + (m.type==='vfx' ? 'mk-vfx' : 'mk-sound');
+      bar.style.left = (m.t/scene.duration*100) + '%';
+      bar.style.width = (m.duration/scene.duration*100) + '%';
+      bar.style.background = markerColor(m.type);
+      tr.appendChild(bar);
+    }
+    var d = document.createElement('button');
+    d.type = 'button';
+    d.className = 'tl-marker ' + (m.type==='vfx' ? 'mk-vfx' : 'mk-sound') + (m.id===selMarkerId ? ' sel' : '');
+    d.style.left = (scene.duration ? m.t/scene.duration*100 : 0) + '%';
+    d.style.background = markerColor(m.type);
+    d.title = (m.type==='vfx' ? 'VFX' : 'Sound') + ': ' + m.name + ' at t=' + m.t + 's';
+    d.setAttribute('aria-label', (m.type==='vfx' ? 'VFX' : 'Sound') + ' marker ' + m.name + ' at ' + m.t + ' seconds');
+    (function(dot, track, marker){
+      dot.addEventListener('pointerdown', function(e){ startMarkerDrag(e, dot, track, marker); });
+    })(d, tr, m);
+    tr.appendChild(d);
+  });
+  $('tlTracks').appendChild(tr);
+}
+function startMarkerDrag(e, dot, track, marker){
+  e.preventDefault(); e.stopPropagation();
+  selMarkerId = marker.id;
+  Array.prototype.forEach.call(document.querySelectorAll('.tl-marker'), function(d){ d.classList.remove('sel'); });
+  dot.classList.add('sel');
+  showMarkerEditor();
+  try { dot.setPointerCapture(e.pointerId); } catch(err){}
+  function move(ev){
+    var rect = track.getBoundingClientRect();
+    var f = clamp((ev.clientX-rect.left)/rect.width, 0, 1);
+    marker.t = r2(f*scene.duration);
+    dot.style.left = (f*100) + '%';
+    dot.title = (marker.type==='vfx' ? 'VFX' : 'Sound') + ': ' + marker.name + ' at t=' + marker.t + 's';
+    if (selMarkerId===marker.id) $('mTime').value = marker.t;
+    updateDiff();
+  }
+  function up(){
+    dot.removeEventListener('pointermove', move);
+    dot.removeEventListener('pointerup', up);
+    buildTimeline(); showMarkerEditor();
+  }
+  dot.addEventListener('pointermove', move);
+  dot.addEventListener('pointerup', up);
+}
+function addTrackRow(name, color, keys, makeSel){
+  var lab = document.createElement('div'); lab.className = 'tl-label'; lab.title = name;
+  var sw = document.createElement('span'); sw.className = 'swatch'; sw.style.background = color; lab.appendChild(sw);
+  lab.appendChild(document.createTextNode(name));
+  $('tlLabels').appendChild(lab);
+  var tr = document.createElement('div'); tr.className = 'tl-track';
+  keys.forEach(function(k){
+    var d = document.createElement('button');
+    d.type = 'button'; d.className = 'tl-dot' + (sel && sel.key===k ? ' sel' : '');
+    d.style.left = (k.t/scene.duration*100) + '%';
+    d.style.background = color;
+    d.title = name + ' key at t=' + k.t + 's';
+    d.setAttribute('aria-label', name + ' keyframe at ' + k.t + ' seconds');
+    (function(dot, track, selection){
+      dot.addEventListener('pointerdown', function(e){ startDotDrag(e, dot, track, selection); });
+    })(d, tr, makeSel(k));
+    tr.appendChild(d);
+  });
+  $('tlTracks').appendChild(tr);
+}
+function startDotDrag(e, dot, track, selection){
+  e.preventDefault(); e.stopPropagation();
+  sel = selection;
+  if (selection.kind==='el') selElId = selection.id;
+  var key = selection.key;
+  showEditor(); buildElList(); buildCamChips();
+  Array.prototype.forEach.call(document.querySelectorAll('.tl-dot'), function(d){ d.classList.remove('sel'); });
+  dot.classList.add('sel');
+  try { dot.setPointerCapture(e.pointerId); } catch(err){}
+  function move(ev){
+    var rect = track.getBoundingClientRect();
+    var f = clamp((ev.clientX-rect.left)/rect.width, 0, 1);
+    key.t = r2(f*scene.duration);
+    dot.style.left = (f*100) + '%';
+    dot.title = 't=' + key.t + 's';
+    $('kTime').value = key.t;
+    applyTime(); updateDiff();
+  }
+  function up(){
+    dot.removeEventListener('pointermove', move);
+    dot.removeEventListener('pointerup', up);
+    sortSelKeys(); buildTimeline(); showEditor(); buildCamChips();
+  }
+  dot.addEventListener('pointermove', move);
+  dot.addEventListener('pointerup', up);
+}
+/* scrubbing by clicking / dragging on the tracks area */
+(function(){
+  var scrubbing = false, tracksEl = null;
+  function seek(e){
+    var rect = tracksEl.getBoundingClientRect();
+    var f = clamp((e.clientX-rect.left)/rect.width, 0, 1);
+    currentTime = r2(f*scene.duration);
+    applyTime();
+  }
+  document.addEventListener('DOMContentLoaded', function(){});
+  window.addEventListener('load', function(){
+    tracksEl = $('tlTracks');
+    tracksEl.addEventListener('pointerdown', function(e){
+      if (e.target.closest && (e.target.closest('.tl-dot') || e.target.closest('.tl-marker'))) return;
+      scrubbing = true;
+      try { tracksEl.setPointerCapture(e.pointerId); } catch(err){}
+      seek(e);
+    });
+    tracksEl.addEventListener('pointermove', function(e){ if (scrubbing) seek(e); });
+    tracksEl.addEventListener('pointerup', function(){ scrubbing = false; });
+  });
+})();
+
+/* ============================== keyframe editor ============================== */
+function ownerKeys(){
+  if (!sel) return null;
+  if (sel.kind==='cam') return scene.camera.keys;
+  var el = findEl(sel.id);
+  return el ? el.keys : null;
+}
+function sortSelKeys(){
+  var ks = ownerKeys();
+  if (ks) ks.sort(function(a,b){ return a.t-b.t; });
+}
+function numVal(id){ var v = parseFloat($(id).value); return isNaN(v) ? 0 : v; }
+function showEditor(){
+  var has = !!sel;
+  $('edEmpty').hidden = has;
+  $('edBody').hidden = !has;
+  if (!has){ $('edBadge').textContent = 'Nothing selected'; $('edBadge').className = 'badge'; return; }
+  var key = sel.key;
+  var isCam = sel.kind==='cam';
+  $('rowLook').hidden = !isCam;
+  $('rowRot').hidden = isCam;
+  $('rowScale').hidden = isCam;
+  $('rowVisible').hidden = isCam;
+  $('elActions').hidden = isCam;
+  $('kTime').value = key.t;
+  $('kPosX').value = key.pos[0]; $('kPosY').value = key.pos[1]; $('kPosZ').value = key.pos[2];
+  if (isCam){
+    $('edBadge').textContent = 'Camera key'; $('edBadge').className = 'badge violet';
+    var la = key.lookAt || [0,1,0];
+    $('kLookX').value = la[0]; $('kLookY').value = la[1]; $('kLookZ').value = la[2];
+  } else {
+    var el = findEl(sel.id);
+    $('edBadge').textContent = el ? el.name : 'Element'; $('edBadge').className = 'badge';
+    $('kRotY').value = key.rotY || 0;
+    var sc = key.scale || [1,1,1];
+    $('kScaleX').value = sc[0]; $('kScaleY').value = sc[1]; $('kScaleZ').value = sc[2];
+    $('kVisible').checked = key.visible !== false;
+    if (el){ $('edName').value = el.name; $('edColor').value = el.color; }
+  }
+  var ks = ownerKeys();
+  $('btnDelKey').disabled = !ks || ks.length<=1;
+}
+function afterKeyEdit(rebuild){
+  sortSelKeys();
+  if (rebuild){ buildTimeline(); buildCamChips(); }
+  applyTime(); updateDiff();
+}
+$('kTime').addEventListener('change', function(){
+  if (!sel) return;
+  sel.key.t = clamp(r2(numVal('kTime')), 0, scene.duration);
+  afterKeyEdit(true); showEditor();
+});
+[['kPosX',0],['kPosY',1],['kPosZ',2]].forEach(function(p){
+  $(p[0]).addEventListener('change', function(){ if (!sel) return; sel.key.pos[p[1]] = numVal(p[0]); afterKeyEdit(false); });
+});
+[['kLookX',0],['kLookY',1],['kLookZ',2]].forEach(function(p){
+  $(p[0]).addEventListener('change', function(){ if (!sel || sel.kind!=='cam') return; sel.key.lookAt[p[1]] = numVal(p[0]); afterKeyEdit(false); });
+});
+$('kRotY').addEventListener('change', function(){ if (!sel || sel.kind!=='el') return; sel.key.rotY = numVal('kRotY'); afterKeyEdit(false); });
+[['kScaleX',0],['kScaleY',1],['kScaleZ',2]].forEach(function(p){
+  $(p[0]).addEventListener('change', function(){ if (!sel || sel.kind!=='el') return; sel.key.scale[p[1]] = numVal(p[0]); afterKeyEdit(false); });
+});
+$('kVisible').addEventListener('change', function(){ if (!sel || sel.kind!=='el') return; sel.key.visible = $('kVisible').checked; afterKeyEdit(false); });
+
+function addKeyForElement(el){
+  var t = r2(currentTime);
+  for (var i=0;i<el.keys.length;i++) if (Math.abs(el.keys[i].t-t)<0.001){ sel = { kind:'el', id:el.id, key:el.keys[i] }; return sel.key; }
+  var s = sampleElKey(el.keys, t) || { pos:[0,0,0], rotY:0, scale:[1,1,1], visible:true };
+  var k = { t:t, pos:s.pos, rotY:s.rotY, scale:s.scale, visible:s.visible };
+  el.keys.push(k); el.keys.sort(function(a,b){ return a.t-b.t; });
+  sel = { kind:'el', id:el.id, key:k }; selElId = el.id;
+  return k;
+}
+function addKeyForCamera(){
+  var t = r2(currentTime), keys = scene.camera.keys;
+  for (var i=0;i<keys.length;i++) if (Math.abs(keys[i].t-t)<0.001){ sel = { kind:'cam', key:keys[i] }; return keys[i]; }
+  var s = sampleCamKey(t) || { pos:[0,1.7,13], lookAt:[0,1,0] };
+  var k = { t:t, pos:s.pos, lookAt:s.lookAt };
+  keys.push(k); keys.sort(function(a,b){ return a.t-b.t; });
+  sel = { kind:'cam', key:k };
+  return k;
+}
+function refreshAfterKeyStructure(){
+  buildTimeline(); buildCamChips(); buildElList(); showEditor(); applyTime(); updateDiff();
+}
+$('btnAddKey').addEventListener('click', function(){
+  if (!sel){ setStatus('Select an element or the camera first, then add a key.'); return; }
+  if (sel.kind==='cam') addKeyForCamera();
+  else { var el = findEl(sel.id); if (el) addKeyForElement(el); }
+  refreshAfterKeyStructure();
+});
+$('btnAddCamKey').addEventListener('click', function(){ addKeyForCamera(); refreshAfterKeyStructure(); });
+$('btnDupKey').addEventListener('click', function(){
+  if (!sel) return;
+  var ks = ownerKeys(); if (!ks) return;
+  var copy = clone(sel.key);
+  copy.t = clamp(r2(copy.t + 0.25), 0, scene.duration);
+  var guard = 0;
+  while (ks.some(function(k){ return Math.abs(k.t-copy.t)<0.001; }) && copy.t<scene.duration && guard<40){ copy.t = r2(copy.t+0.05); guard++; }
+  ks.push(copy); ks.sort(function(a,b){ return a.t-b.t; });
+  sel = sel.kind==='cam' ? { kind:'cam', key:copy } : { kind:'el', id:sel.id, key:copy };
+  currentTime = copy.t;
+  refreshAfterKeyStructure();
+});
+$('btnDelKey').addEventListener('click', function(){
+  if (!sel) return;
+  var ks = ownerKeys(); if (!ks) return;
+  if (ks.length<=1){ setStatus('An element or camera needs at least one keyframe.'); return; }
+  var idx = ks.indexOf(sel.key);
+  ks.splice(idx,1);
+  var next = ks[Math.min(idx, ks.length-1)];
+  sel = sel.kind==='cam' ? { kind:'cam', key:next } : { kind:'el', id:sel.id, key:next };
+  refreshAfterKeyStructure();
+});
+
+/* element-level actions in the editor */
+$('edName').addEventListener('change', function(){
+  if (!sel || sel.kind!=='el') return;
+  var el = findEl(sel.id); if (!el) return;
+  el.name = $('edName').value.trim() || el.name;
+  $('edName').value = el.name;
+  buildElList(); buildTimeline(); showEditor(); updateDiff();
+});
+$('edColor').addEventListener('input', function(){
+  if (!sel || sel.kind!=='el') return;
+  var el = findEl(sel.id); if (!el) return;
+  el.color = $('edColor').value;
+  rebuildMesh(el); applyTime(); buildElList(); buildTimeline(); updateDiff();
+});
+$('btnHideEl').addEventListener('click', function(){
+  if (!sel || sel.kind!=='el') return;
+  var el = findEl(sel.id); if (!el) return;
+  var anyVis = el.keys.some(function(k){ return k.visible!==false; });
+  el.keys.forEach(function(k){ k.visible = !anyVis; });
+  showEditor(); applyTime(); updateDiff();
+});
+$('btnDupEl').addEventListener('click', function(){
+  if (!sel || sel.kind!=='el') return;
+  var el = findEl(sel.id); if (!el) return;
+  var copy = clone(el);
+  copy.id = genId('el'); copy.name = el.name + ' copy';
+  var idx = scene.elements.indexOf(el);
+  scene.elements.splice(idx+1, 0, copy);
+  rebuildMesh(copy);
+  selElId = copy.id; sel = { kind:'el', id:copy.id, key:nearestKey(copy, currentTime) };
+  buildElList(); buildTimeline(); showEditor(); applyTime(); updateDiff();
+});
+$('btnDelEl').addEventListener('click', function(){
+  if (!sel || sel.kind!=='el') return;
+  var el = findEl(sel.id); if (!el) return;
+  scene.elements.splice(scene.elements.indexOf(el), 1);
+  if (threeOK && meshes[el.id]){ threeScene.remove(meshes[el.id]); delete meshes[el.id]; }
+  sel = null; selElId = null;
+  buildElList(); buildTimeline(); showEditor(); applyTime(); updateDiff();
+});
+
+/* ============================== camera chips ============================== */
+function buildCamChips(){
+  var wrap = $('camKeys');
+  wrap.innerHTML = '';
+  scene.camera.keys.forEach(function(k){
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'cam-chip' + (sel && sel.kind==='cam' && sel.key===k ? ' sel' : '');
+    b.textContent = 't = ' + k.t.toFixed(2) + 's';
+    b.addEventListener('click', function(){
+      sel = { kind:'cam', key:k };
+      buildTimeline(); buildCamChips(); showEditor();
+    });
+    wrap.appendChild(b);
+  });
+}
+
+/* ============================== add element ============================== */
+var pendingColor = '#7B61FF';
+function buildSwatches(){
+  var wrap = $('newSwatches');
+  wrap.innerHTML = '';
+  LEGEND.forEach(function(l){
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'sw' + (pendingColor.toLowerCase()===l.color.toLowerCase() ? ' sel' : '');
+    b.style.background = l.color; b.title = l.color + ' · ' + l.meaning;
+    b.setAttribute('aria-label', 'Colour ' + l.color + ', ' + l.meaning);
+    b.addEventListener('click', function(){
+      pendingColor = l.color; $('newColor').value = l.color; buildSwatches();
+    });
+    wrap.appendChild(b);
+  });
+}
+$('newColor').addEventListener('input', function(){ pendingColor = $('newColor').value; buildSwatches(); });
+$('btnAddEl').addEventListener('click', function(){
+  var type = $('newType').value;
+  var name = $('newName').value.trim() || 'New element';
+  var size, pos;
+  if (type==='capsule'){ size = [0.55,1.8,0.55]; pos = [0,0.9,0]; }
+  else if (type==='plane'){ size = [2,2,1]; pos = [0,0.02,0]; }
+  else { size = [1,1,1]; pos = [0,0.5,0]; }
+  var el = { id:genId('el'), name:name, type:type, color:pendingColor, size:size,
+    keys:[{ t:r2(currentTime), pos:pos, rotY:0, scale:[1,1,1], visible:true }] };
+  scene.elements.push(el);
+  rebuildMesh(el);
+  $('newName').value = '';
+  selElId = el.id; sel = { kind:'el', id:el.id, key:el.keys[0] };
+  buildElList(); buildTimeline(); showEditor(); applyTime(); updateDiff();
+  setStatus('Added element "' + name + '" at t=' + el.keys[0].t + 's.');
+});
+
+/* ============================== diff summary ============================== */
+function sigNum(n){ return Math.round((+n||0)*1000)/1000; }
+function elKeySig(k){ return [sigNum(k.t), sigNum(k.pos[0]), sigNum(k.pos[1]), sigNum(k.pos[2]), sigNum(k.rotY), sigNum((k.scale||[1,1,1])[0]), sigNum((k.scale||[1,1,1])[1]), sigNum((k.scale||[1,1,1])[2]), k.visible!==false ? 1 : 0].join(','); }
+function camKeySig(k){ return [sigNum(k.t), sigNum(k.pos[0]), sigNum(k.pos[1]), sigNum(k.pos[2]), sigNum((k.lookAt||[0,0,0])[0]), sigNum((k.lookAt||[0,0,0])[1]), sigNum((k.lookAt||[0,0,0])[2])].join(','); }
+function compareKeySets(baseKeys, curKeys, sigFn){
+  var b = baseKeys.slice().sort(function(x,y){ return x.t-y.t; }).map(sigFn);
+  var c = curKeys.slice().sort(function(x,y){ return x.t-y.t; }).map(sigFn);
+  var edited = 0, common = Math.min(b.length, c.length);
+  for (var i=0;i<common;i++) if (b[i]!==c[i]) edited++;
+  return { added:Math.max(0, c.length-b.length), removed:Math.max(0, b.length-c.length), edited:edited };
+}
+function markerSig(m){ return [sigNum(m.t), m.type, m.name, m.note || '', sigNum(m.duration), m.intensity].join('|'); }
+function scriptSig(s){ return [sigNum(s.t), s.speaker, s.line || ''].join('|'); }
+function compareList(baseList, curList, sigFn){
+  var bmap = {}, cmap = {};
+  (baseList || []).forEach(function(x){ bmap[x.id] = x; });
+  (curList || []).forEach(function(x){ cmap[x.id] = x; });
+  var added = 0, removed = 0, edited = 0;
+  (curList || []).forEach(function(x){
+    if (!bmap[x.id]) added++;
+    else if (sigFn(bmap[x.id]) !== sigFn(x)) edited++;
+  });
+  (baseList || []).forEach(function(x){ if (!cmap[x.id]) removed++; });
+  return { added:added, removed:removed, edited:edited };
+}
+function updateDiff(){
+  var box = $('diffSummary');
+  var bmap = {}, cmap = {};
+  baseline.elements.forEach(function(e){ bmap[e.id]=e; });
+  scene.elements.forEach(function(e){ cmap[e.id]=e; });
+  var added = scene.elements.filter(function(e){ return !bmap[e.id]; }).map(function(e){ return e.name; });
+  var removed = baseline.elements.filter(function(e){ return !cmap[e.id]; }).map(function(e){ return e.name; });
+  var kAdd=0, kRem=0, kEdit=0, editedEls=[];
+  scene.elements.forEach(function(e){
+    var b = bmap[e.id]; if (!b) return;
+    var r = compareKeySets(b.keys, e.keys, elKeySig);
+    kAdd+=r.added; kRem+=r.removed; kEdit+=r.edited;
+    var propsChanged = b.name!==e.name || b.color!==e.color || b.type!==e.type || JSON.stringify(b.size)!==JSON.stringify(e.size);
+    if (r.added||r.removed||r.edited||propsChanged) editedEls.push(e.name);
+  });
+  var camR = compareKeySets(baseline.camera.keys, scene.camera.keys, camKeySig);
+  kAdd+=camR.added; kRem+=camR.removed; kEdit+=camR.edited;
+  var camChanged = camR.added||camR.removed||camR.edited;
+  var mR = compareList(baseline.markers, scene.markers, markerSig);
+  var sR = compareList(baseline.script, scene.script, scriptSig);
+  var msChanged = mR.added||mR.removed||mR.edited||sR.added||sR.removed||sR.edited;
+  if (!added.length && !removed.length && !kAdd && !kRem && !kEdit && !editedEls.length && !msChanged){
+    box.innerHTML = '<p class="none">No changes yet. Anything you edit is compared here against the scene you loaded.</p>';
+    return;
+  }
+  var html = '';
+  if (added.length) html += '<p>Elements added: <b>' + added.map(esc).join(', ') + '</b></p>';
+  if (removed.length) html += '<p>Elements removed: <b>' + removed.map(esc).join(', ') + '</b></p>';
+  html += '<p>Keyframes: <b>+' + kAdd + ' added</b>, <b>' + kRem + ' removed</b>, <b>' + kEdit + ' moved or edited</b> (camera keys included)</p>';
+  if (editedEls.length) html += '<p>Elements with edits: <b>' + editedEls.map(esc).join(', ') + '</b></p>';
+  if (camChanged) html += '<p>Camera track changed.</p>';
+  html += '<p>Markers: <b>+' + mR.added + ' added</b>, <b>' + mR.removed + ' removed</b>, <b>' + mR.edited + ' moved or edited</b> · Script entries: <b>+' + sR.added + ' added</b>, <b>' + sR.removed + ' removed</b>, <b>' + sR.edited + ' moved or edited</b></p>';
+  box.innerHTML = html;
+}
+
+/* ============================== scene load / import ============================== */
+function normalizeScene(obj){
+  if (!obj || typeof obj!=='object') throw new Error('Not a scene object');
+  if (!Array.isArray(obj.elements)) throw new Error('scene.json has no elements array');
+  if (!obj.camera || !Array.isArray(obj.camera.keys) || !obj.camera.keys.length) throw new Error('scene.json has no camera keys');
+  obj.duration = typeof obj.duration==='number' && obj.duration>0 ? obj.duration : 9;
+  obj.fps = typeof obj.fps==='number' && obj.fps>0 ? obj.fps : 24;
+  obj.camera.keys.forEach(function(k){
+    k.pos = Array.isArray(k.pos) ? k.pos : [0,1.7,13];
+    k.lookAt = Array.isArray(k.lookAt) ? k.lookAt : [0,1,0];
+    k.t = +k.t || 0;
+  });
+  obj.camera.keys.sort(function(a,b){ return a.t-b.t; });
+  var seen = {};
+  obj.elements.forEach(function(el, i){
+    if (!el.id || seen[el.id]) el.id = 'el-imported-' + i;
+    seen[el.id] = true;
+    el.name = el.name || ('Element ' + (i+1));
+    el.type = ['box','plane','capsule'].indexOf(el.type)>=0 ? el.type : 'box';
+    el.color = el.color || '#808080';
+    el.size = Array.isArray(el.size) && el.size.length>=2 ? el.size : [1,1,1];
+    if (!Array.isArray(el.keys) || !el.keys.length) el.keys = [{ t:0, pos:[0,0,0], rotY:0, scale:[1,1,1], visible:true }];
+    el.keys = el.keys.map(function(k){
+      return { t:+k.t||0, pos:Array.isArray(k.pos)?k.pos:[0,0,0], rotY:+k.rotY||0,
+        scale:Array.isArray(k.scale)?k.scale:[1,1,1], visible:k.visible!==false };
+    });
+    el.keys.sort(function(a,b){ return a.t-b.t; });
+  });
+  var seenM = {};
+  obj.markers = Array.isArray(obj.markers) ? obj.markers.map(function(m, i){
+    m = m || {};
+    var id = m.id && !seenM[m.id] ? m.id : 'mk-imported-' + i;
+    seenM[id] = true;
+    return { id:id, t:clamp(+m.t || 0, 0, obj.duration),
+      type: m.type==='vfx' ? 'vfx' : 'sound',
+      name: m.name || 'Marker', note: m.note || '',
+      duration: (typeof m.duration==='number' && m.duration>=0) ? m.duration : 0.5,
+      intensity: clamp(Math.round(+m.intensity) || 3, 1, 5) };
+  }) : [];
+  var seenS = {};
+  obj.script = Array.isArray(obj.script) ? obj.script.map(function(s, i){
+    s = s || {};
+    var id = s.id && !seenS[s.id] ? s.id : 'sc-imported-' + i;
+    seenS[id] = true;
+    return { id:id, t:clamp(+s.t || 0, 0, obj.duration),
+      speaker: s.speaker || 'DIRECTION', line: s.line || '' };
+  }) : [];
+  return obj;
+}
+function loadScene(obj, label){
+  scene = normalizeScene(clone(obj));
+  baseline = clone(scene);
+  currentTime = 0; playing = false;
+  $('btnPlay').textContent = 'Play';
+  sel = null; selElId = null; selMarkerId = null; selScriptId = null;
+  $('scrub').max = scene.duration;
+  rebuildAllMeshes();
+  buildElList(); buildTimeline(); buildCamChips(); showEditor();
+  showMarkerEditor(); buildScriptList(); showScriptEditor();
+  applyTime(); updateDiff();
+  if (label) setStatus(label);
+}
+function readSceneFile(file){
+  if (!file) return;
+  var reader = new FileReader();
+  reader.onload = function(){
+    try {
+      var obj = JSON.parse(String(reader.result));
+      loadScene(obj, 'Loaded "' + file.name + '". The diff now compares against this scene.');
+    } catch(err){
+      setStatus('Could not load that file: ' + err.message, true);
+    }
+  };
+  reader.onerror = function(){ setStatus('Could not read that file.', true); };
+  reader.readAsText(file);
+}
+$('btnImport').addEventListener('click', function(){ $('fileInput').click(); });
+$('fileInput').addEventListener('change', function(){ readSceneFile($('fileInput').files[0]); $('fileInput').value=''; });
+$('btnReset').addEventListener('click', function(){ loadScene(BUILTIN, 'Built-in scene restored.'); });
+var dragDepth = 0;
+window.addEventListener('dragenter', function(e){ e.preventDefault(); dragDepth++; $('dropOverlay').hidden = false; });
+window.addEventListener('dragover', function(e){ e.preventDefault(); });
+window.addEventListener('dragleave', function(e){ dragDepth = Math.max(0, dragDepth-1); if (!dragDepth) $('dropOverlay').hidden = true; });
+window.addEventListener('drop', function(e){
+  e.preventDefault(); dragDepth = 0; $('dropOverlay').hidden = true;
+  if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) readSceneFile(e.dataTransfer.files[0]);
+});
+
+/* ============================== export ============================== */
+function download(filename, text, mime){
+  var blob = new Blob([text], { type:mime || 'text/plain' });
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click();
+  setTimeout(function(){ document.body.removeChild(a); URL.revokeObjectURL(url); }, 400);
+}
+$('btnExportJson').addEventListener('click', function(){
+  download('scene.json', JSON.stringify(scene, null, 2), 'application/json');
+  setStatus('Exported scene.json. Import it back here any time to check the round trip.');
+});
+$('btnExportHtml').addEventListener('click', function(){
+  download('previz-standalone.html', buildStandalone(), 'text/html');
+  setStatus('Exported a standalone playable previz page with the current scene embedded.');
+});
+
+/* Standalone player: this function is never run in the editor. Its source is
+   embedded into the exported file, where SCENE and THREE exist. */
+function playerMain(){
+  var renderer = new THREE.WebGLRenderer({ antialias:true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1, 2));
+  document.getElementById('app').appendChild(renderer.domElement);
+  var sc = new THREE.Scene();
+  sc.background = new THREE.Color(0x060A14);
+  var cam = new THREE.PerspectiveCamera(55, 1, 0.1, 300);
+  sc.add(new THREE.AmbientLight(0xffffff, 0.75));
+  var dl = new THREE.DirectionalLight(0xffffff, 0.55); dl.position.set(6, 12, 8); sc.add(dl);
+  var dl2 = new THREE.DirectionalLight(0xffffff, 0.25); dl2.position.set(-8, 6, -10); sc.add(dl2);
+  function build(el){
+    var g = new THREE.Group();
+    var color = new THREE.Color(el.color);
+    if (el.type==='box'){
+      g.add(new THREE.Mesh(new THREE.BoxGeometry(el.size[0], el.size[1], el.size[2]), new THREE.MeshLambertMaterial({ color:color })));
+    } else if (el.type==='plane'){
+      g.add(new THREE.Mesh(new THREE.PlaneGeometry(el.size[0], el.size[1]), new THREE.MeshLambertMaterial({ color:color, side:THREE.DoubleSide })));
+    } else if (el.type==='capsule'){
+      var mat = new THREE.MeshLambertMaterial({ color:color });
+      var r = el.size[0]/2, cyl = Math.max(0.05, el.size[1]-el.size[0]);
+      var body = new THREE.Mesh(new THREE.CylinderGeometry(r, r, cyl, 20), mat); g.add(body);
+      var top = new THREE.Mesh(new THREE.SphereGeometry(r, 20, 14), mat); top.position.y = cyl/2; g.add(top);
+      var bot = new THREE.Mesh(new THREE.SphereGeometry(r, 20, 14), mat); bot.position.y = -cyl/2; g.add(bot);
+      var nose = new THREE.Mesh(new THREE.ConeGeometry(r*0.5, r*1.2, 16), new THREE.MeshLambertMaterial({ color:color.clone().multiplyScalar(0.65) }));
+      nose.rotation.x = Math.PI/2; nose.position.set(0, cyl/2, r + r*0.45); g.add(nose);
+    }
+    if (el.rotX) g.rotation.x = el.rotX * Math.PI/180;
+    return g;
+  }
+  var meshes = {};
+  SCENE.elements.forEach(function(el){ var m = build(el); meshes[el.id] = m; sc.add(m); });
+  function clamp(v,a,b){ return Math.min(b, Math.max(a, v)); }
+  function lerp(a,b,f){ return a+(b-a)*f; }
+  function smooth(f){ return f*f*(3-2*f); }
+  function keyState(k){ return { pos:k.pos.slice(), rotY:k.rotY||0, scale:(k.scale||[1,1,1]).slice(), visible:k.visible!==false }; }
+  function sampleEl(keys, t){
+    if (!keys || !keys.length) return null;
+    if (t<=keys[0].t) return keyState(keys[0]);
+    var last = keys[keys.length-1];
+    if (t>=last.t) return keyState(last);
+    for (var i=0;i<keys.length-1;i++){
+      var a=keys[i], b=keys[i+1];
+      if (t>=a.t && t<=b.t){
+        var f = b.t>a.t ? (t-a.t)/(b.t-a.t) : 0, s = smooth(f);
+        var as = keyState(a), bs = keyState(b);
+        return { pos:[lerp(as.pos[0],bs.pos[0],s), lerp(as.pos[1],bs.pos[1],s), lerp(as.pos[2],bs.pos[2],s)],
+          rotY:lerp(as.rotY,bs.rotY,s),
+          scale:[lerp(as.scale[0],bs.scale[0],s), lerp(as.scale[1],bs.scale[1],s), lerp(as.scale[2],bs.scale[2],s)],
+          visible:as.visible };
+      }
+    }
+    return keyState(last);
+  }
+  function sampleCam(t){
+    var keys = SCENE.camera.keys;
+    function st(k){ return { pos:k.pos.slice(), lookAt:(k.lookAt||[0,1,0]).slice() }; }
+    if (t<=keys[0].t) return st(keys[0]);
+    var last = keys[keys.length-1];
+    if (t>=last.t) return st(last);
+    for (var i=0;i<keys.length-1;i++){
+      var a=keys[i], b=keys[i+1];
+      if (t>=a.t && t<=b.t){
+        var f = b.t>a.t ? (t-a.t)/(b.t-a.t) : 0, s = smooth(f);
+        return { pos:[lerp(a.pos[0],b.pos[0],s), lerp(a.pos[1],b.pos[1],s), lerp(a.pos[2],b.pos[2],s)],
+          lookAt:[lerp(a.lookAt[0],b.lookAt[0],s), lerp(a.lookAt[1],b.lookAt[1],s), lerp(a.lookAt[2],b.lookAt[2],s)] };
+      }
+    }
+    return st(last);
+  }
+  function resize(){
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    cam.aspect = window.innerWidth/window.innerHeight;
+    cam.updateProjectionMatrix();
+  }
+  window.addEventListener('resize', resize);
+  resize();
+  function renderAt(t){
+    SCENE.elements.forEach(function(el){
+      var s = sampleEl(el.keys, t), m = meshes[el.id];
+      if (!m || !s) return;
+      m.position.set(s.pos[0], s.pos[1], s.pos[2]);
+      m.rotation.y = (s.rotY||0) * Math.PI/180;
+      m.scale.set(s.scale[0], s.scale[1], s.scale[2]);
+      m.visible = s.visible;
+    });
+    var ck = sampleCam(t);
+    if (ck){ cam.position.set(ck.pos[0], ck.pos[1], ck.pos[2]); cam.lookAt(ck.lookAt[0], ck.lookAt[1], ck.lookAt[2]); }
+    renderer.render(sc, cam);
+  }
+  window.__CAPTURE = { duration: SCENE.duration, fps: SCENE.fps };
+  window.__renderAt = renderAt;
+  var start = performance.now();
+  function tick(now){
+    renderAt(((now-start)/1000) % SCENE.duration);
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+}
+function buildStandalone(){
+  /* The player draws only elements and camera, so markers and script stay
+     out of the file Muse Video reads. scene.json and the cue sheet keep them. */
+  var exportScene = clone(scene);
+  delete exportScene.markers;
+  delete exportScene.script;
+  var json = JSON.stringify(exportScene).replace(/</g, '\\u003c');
+  var parts = [];
+  parts.push('<!doctype html>');
+  parts.push('<html lang="en"><head><meta charset="utf-8">');
+  parts.push('<meta name="viewport" content="width=device-width, initial-scale=1">');
+  parts.push('<title>Previz player</title>');
+  parts.push('<style>html,body{margin:0;height:100%;background:#060a14;overflow:hidden}#app{position:fixed;inset:0}canvas{display:block}</style>');
+  parts.push('</head><body><div id="app"></div>');
+  parts.push('<script src="three.min.js"><\/script>');
+  parts.push('<script>');
+  parts.push('var SCENE = ' + json + ';');
+  parts.push('(' + playerMain.toString() + ')();');
+  parts.push('<\/script>');
+  parts.push('</body></html>');
+  return parts.join('\n');
+}
+
+/* ============================== markers ============================== */
+function curMarker(){ return selMarkerId ? findMarker(selMarkerId) : null; }
+function showMarkerEditor(){
+  var m = curMarker();
+  $('mkEmpty').hidden = !!m;
+  $('mkBody').hidden = !m;
+  if (!m){ $('mkBadge').textContent = 'None selected'; $('mkBadge').className = 'badge'; return; }
+  $('mkBadge').textContent = (m.type==='vfx' ? 'VFX' : 'Sound') + ' · t=' + m.t.toFixed(2) + 's';
+  $('mkBadge').className = 'badge ' + (m.type==='vfx' ? 'amber' : 'violet');
+  $('mTime').value = m.t;
+  $('mName').value = m.name;
+  $('mNote').value = m.note;
+  $('mDuration').value = m.duration;
+  $('mIntensity').value = m.intensity;
+  $('mTypeSound').classList.toggle('active', m.type==='sound');
+  $('mTypeVfx').classList.toggle('active', m.type==='vfx');
+}
+function selectMarker(id){
+  selMarkerId = id;
+  buildTimeline(); showMarkerEditor();
+}
+function afterMarkerEdit(){
+  buildTimeline(); showMarkerEditor(); updateDiff();
+}
+function addMarker(type){
+  if (!Array.isArray(scene.markers)) scene.markers = [];
+  var m = { id:genId('mk'), t:r2(currentTime), type:type,
+    name: type==='vfx' ? 'New VFX cue' : 'New sound cue', note:'', duration:0.5, intensity:3 };
+  scene.markers.push(m);
+  selMarkerId = m.id;
+  afterMarkerEdit();
+  setStatus('Added ' + (type==='vfx' ? 'VFX' : 'sound') + ' marker at t=' + m.t + 's. Edit its name and note in the Marker panel.');
+}
+$('btnAddSoundMarker').addEventListener('click', function(){ addMarker('sound'); });
+$('btnAddVfxMarker').addEventListener('click', function(){ addMarker('vfx'); });
+$('mTime').addEventListener('change', function(){
+  var m = curMarker(); if (!m) return;
+  m.t = clamp(r2(numVal('mTime')), 0, scene.duration);
+  afterMarkerEdit();
+});
+$('mName').addEventListener('change', function(){
+  var m = curMarker(); if (!m) return;
+  m.name = $('mName').value.trim() || m.name;
+  afterMarkerEdit();
+});
+$('mNote').addEventListener('change', function(){
+  var m = curMarker(); if (!m) return;
+  m.note = $('mNote').value;
+  updateDiff();
+});
+$('mDuration').addEventListener('change', function(){
+  var m = curMarker(); if (!m) return;
+  m.duration = clamp(r2(numVal('mDuration')), 0, scene.duration);
+  afterMarkerEdit();
+});
+$('mIntensity').addEventListener('change', function(){
+  var m = curMarker(); if (!m) return;
+  m.intensity = clamp(Math.round(numVal('mIntensity')) || 3, 1, 5);
+  afterMarkerEdit();
+});
+$('mTypeSound').addEventListener('click', function(){
+  var m = curMarker(); if (!m) return;
+  m.type = 'sound'; afterMarkerEdit();
+});
+$('mTypeVfx').addEventListener('click', function(){
+  var m = curMarker(); if (!m) return;
+  m.type = 'vfx'; afterMarkerEdit();
+});
+$('btnDupMarker').addEventListener('click', function(){
+  var m = curMarker(); if (!m) return;
+  var copy = clone(m);
+  copy.id = genId('mk');
+  copy.t = clamp(r2(copy.t + 0.25), 0, scene.duration);
+  copy.name = m.name + ' copy';
+  scene.markers.push(copy);
+  selMarkerId = copy.id;
+  afterMarkerEdit();
+});
+$('btnDelMarker').addEventListener('click', function(){
+  var m = curMarker(); if (!m) return;
+  scene.markers.splice(scene.markers.indexOf(m), 1);
+  selMarkerId = null;
+  afterMarkerEdit();
+});
+$('chkBlips').addEventListener('change', function(){
+  blipsOn = $('chkBlips').checked;
+  if (blipsOn) ensureAudio();
+});
+
+/* ============================== script panel ============================== */
+function curScript(){ return selScriptId ? findScript(selScriptId) : null; }
+function buildScriptList(){
+  var list = $('scriptList');
+  var entries = sortedScript();
+  $('scriptCount').textContent = entries.length + (entries.length===1 ? ' entry' : ' entries');
+  if (!entries.length){
+    list.innerHTML = '<p class="hint" style="margin-top:0">No script entries yet.</p>';
+    return;
+  }
+  list.innerHTML = entries.map(function(s){
+    var isDir = String(s.speaker).trim().toUpperCase() === 'DIRECTION';
+    return '<button type="button" class="script-row' + (s.id===selScriptId ? ' sel' : '') + '" data-sc="' + esc(s.id) + '">' +
+      '<span class="time-badge">' + s.t.toFixed(2) + 's</span>' +
+      '<span class="speaker-pill' + (isDir ? ' dir' : '') + '">' + esc(s.speaker) + '</span>' +
+      '<span class="script-line' + (isDir ? ' dir' : '') + '">' + esc(s.line) + '</span></button>';
+  }).join('');
+  Array.prototype.forEach.call(list.querySelectorAll('.script-row'), function(row){
+    row.addEventListener('click', function(){ selectScript(row.getAttribute('data-sc')); });
+  });
+}
+function showScriptEditor(){
+  var s = curScript();
+  $('scEmpty').hidden = !!s;
+  $('scBody').hidden = !s;
+  if (!s) return;
+  $('sTime').value = s.t;
+  $('sSpeaker').value = s.speaker;
+  $('sLine').value = s.line;
+}
+function selectScript(id){
+  selScriptId = id;
+  buildScriptList(); showScriptEditor();
+}
+function afterScriptEdit(){
+  buildScriptList(); showScriptEditor(); updateCurrentLine(); updateDiff();
+}
+$('btnAddScript').addEventListener('click', function(){
+  if (!Array.isArray(scene.script)) scene.script = [];
+  var s = { id:genId('sc'), t:r2(currentTime), speaker:'DIRECTION', line:'New direction beat.' };
+  scene.script.push(s);
+  selScriptId = s.id;
+  currentTime = s.t;
+  afterScriptEdit(); applyTime();
+  setStatus('Added script entry at t=' + s.t + 's. Edit its speaker and line in the Script panel.');
+});
+$('sTime').addEventListener('change', function(){
+  var s = curScript(); if (!s) return;
+  s.t = clamp(r2(numVal('sTime')), 0, scene.duration);
+  afterScriptEdit();
+});
+$('sSpeaker').addEventListener('change', function(){
+  var s = curScript(); if (!s) return;
+  s.speaker = $('sSpeaker').value.trim() || 'DIRECTION';
+  afterScriptEdit();
+});
+$('sLine').addEventListener('change', function(){
+  var s = curScript(); if (!s) return;
+  s.line = $('sLine').value;
+  afterScriptEdit();
+});
+$('btnDupScript').addEventListener('click', function(){
+  var s = curScript(); if (!s) return;
+  var copy = clone(s);
+  copy.id = genId('sc');
+  copy.t = clamp(r2(copy.t + 0.25), 0, scene.duration);
+  scene.script.push(copy);
+  selScriptId = copy.id;
+  afterScriptEdit();
+});
+$('btnDelScript').addEventListener('click', function(){
+  var s = curScript(); if (!s) return;
+  scene.script.splice(scene.script.indexOf(s), 1);
+  selScriptId = null;
+  afterScriptEdit();
+});
+
+/* ============================== cue sheet export ============================== */
+function buildCueSheet(){
+  var rows = [];
+  (scene.markers || []).forEach(function(m){ rows.push({ t:m.t, kind:0, m:m }); });
+  (scene.script || []).forEach(function(s){ rows.push({ t:s.t, kind:1, s:s }); });
+  rows.sort(function(a,b){ return (a.t - b.t) || (a.kind - b.kind); });
+  var lines = [];
+  lines.push('# Shuttle escape: cue sheet');
+  lines.push('');
+  lines.push('Duration: ' + scene.duration.toFixed(2) + 's · ' + scene.fps + ' fps · ' +
+    (scene.markers || []).length + ' markers · ' + (scene.script || []).length + ' script entries');
+  lines.push('');
+  rows.forEach(function(r){
+    if (r.m){
+      var m = r.m;
+      var row = '- ' + m.t.toFixed(2) + 's [' + (m.type==='vfx' ? 'VFX' : 'SOUND') + '] ' + m.name + ', intensity ' + m.intensity;
+      if (m.note) row += ', "' + m.note + '"';
+      lines.push(row);
+    } else {
+      lines.push('- ' + r.s.t.toFixed(2) + 's [SCRIPT] ' + r.s.speaker + ': "' + r.s.line + '"');
+    }
+  });
+  lines.push('');
+  return lines.join('\n');
+}
+$('btnExportCues').addEventListener('click', function(){
+  download('shuttle-escape-cue-sheet.md', buildCueSheet(), 'text/markdown');
+  setStatus('Exported the cue sheet: markers and script in time order, ready to paste into a Muse Video prompt.');
+});
+
+/* ============================== transport ============================== */
+$('btnPlay').addEventListener('click', function(){
+  playing = !playing;
+  $('btnPlay').textContent = playing ? 'Pause' : 'Play';
+});
+$('scrub').addEventListener('input', function(){
+  currentTime = parseFloat($('scrub').value) || 0;
+  applyTime();
+});
+function setCamMode(mode){
+  camMode = mode;
+  $('btnCamScene').classList.toggle('active', mode==='scene');
+  $('btnCamFree').classList.toggle('active', mode==='free');
+  renderFrame();
+}
+$('btnCamScene').addEventListener('click', function(){ setCamMode('scene'); });
+$('btnCamFree').addEventListener('click', function(){ setCamMode('free'); });
+
+/* ============================== init ============================== */
+buildLegend();
+buildSwatches();
+initThree();
+loadScene(BUILTIN, '');
+setStatus('Real Ember previz scene integrated from previz/index.html, verified against LEGEND.md.');
+requestAnimationFrame(loop);
+    </script>
+  <style>
+  #tutWelcome{position:fixed;inset:0;background:rgba(6,10,20,.55);z-index:20000;display:flex;align-items:center;justify-content:center}
+  #tutWelcome .card{background:#fff;border-radius:20px;box-shadow:0 24px 60px rgba(0,0,0,.35);max-width:520px;width:calc(100% - 40px);padding:28px;text-align:center;font-family:"Segoe UI",system-ui,Arial,sans-serif;color:#16233a}
+  #tutWelcome h2{margin:0 0 8px;font-size:24px}
+  #tutWelcome p{margin:0 0 20px;color:#43536b;font-size:15px;line-height:1.5}
+  #tutWelcome .row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+  .tutBtn{border:0;border-radius:999px;padding:12px 22px;font-size:15px;font-weight:700;cursor:pointer}
+  .tutPrimary{background:#0064D1;color:#fff}
+  .tutGhost{background:#eef3f8;color:#16233a}
+  #tutRing{position:fixed;border:4px solid #F2604C;border-radius:16px;box-shadow:0 0 0 6px rgba(242,96,76,.22);z-index:19999;pointer-events:none;display:none}
+  #tutCard{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;z-index:20001;background:#fff;border-radius:16px;box-shadow:0 18px 44px rgba(0,0,0,.32);max-width:560px;width:calc(100% - 36px);padding:16px 18px;display:none;font-family:"Segoe UI",system-ui,Arial,sans-serif;color:#16233a}
+  #tutCard h3{margin:0 0 4px;font-size:16px}
+  #tutCard p{margin:0 0 12px;font-size:14px;color:#43536b;line-height:1.5}
+  #tutCard .row{display:flex;gap:10px;justify-content:space-between;align-items:center}
+  #tutStep{font-size:12px;color:#7a879c;font-weight:700}
+</style>
+<div id="tutWelcome">
+  <div class="card">
+    <h2>Welcome to the demo scene</h2>
+    <p>This is the shuttle escape scene from the demo video, already edited: a second shuttle, a moved crate, a retimed vault, a new camera angle, sound cues and Nova's line. Everything here is live, change anything you like.</p>
+    <div class="row">
+      <button class="tutBtn tutPrimary" id="tutStart">Take the quick tutorial</button>
+      <button class="tutBtn tutGhost" id="tutSkip">Just play with it myself</button>
+    </div>
+  </div>
+</div>
+<div id="tutRing"></div>
+<div id="tutCard">
+  <h3 id="tutTitle"></h3>
+  <p id="tutText"></p>
+  <div class="row">
+    <span id="tutStep"></span>
+    <span>
+      <button class="tutBtn tutGhost" id="tutBack">Back</button>
+      <button class="tutBtn tutPrimary" id="tutNext">Next</button>
+    </span>
+  </div>
+</div>
+<script>
+(function(){
+  fetch('scene.json').then(function(r){ return r.json(); }).then(function(s){
+    loadScene(s, 'Demo scene loaded: the edited shuttle escape.');
+  }).catch(function(){});
+  var steps = [
+    { sel:'#gl', title:'The scene', text:'Nova (red) escapes two raiders (orange) across a shuttle bay. One flat colour per kind of thing, so a video model can read the blocking literally.' },
+    { sel:'#btnPlay', title:'Play and scrub', text:'Press Play to watch the 9 second scene, or drag the time slider. The strip above the controls shows the script beat at the current time.' },
+    { sel:'#tlTracks', title:'The timeline', text:'Every track is one element. Drag a dot sideways to retime a keyframe, or click a dot to select that key.' },
+    { sel:'#elList', title:'Pick an element', text:'Click any element in this list (or click it in the 3D view) to select it. Try Crate A, the big teal crate Nova vaults.' },
+    { sel:'#kPosX', prep:true, title:'Move, resize, retime', text:'With a key selected, change its time, position, rotation and scale here. This is how Crate A got moved and grown, and how the camera key at 4.5s got its new angle.' },
+    { sel:'#btnAddEl', title:'Add your own element', text:'Add a box, plane or capsule in any legend colour. The demo scene added a whole second shuttle and a teal crate stack this way.' },
+    { sel:'#btnAddSoundMarker', title:'Sound and VFX cues', text:'Markers pin sound and visual effects to a moment: the klaxon at 0s, the explosion and flash where Nova lands at 7.2s. They export into the cue sheet for the video prompt.' },
+    { sel:'#btnAddScript', title:'Script lines', text:'Add dialogue and direction beats. Nova\u2019s line at 7.2s, \u201cToo slow, boys.\u201d, lives here as text for the video model to speak.' },
+    { sel:'#btnExportJson', title:'Export your version', text:'When you are happy, export scene.json, a standalone player, or the cue sheet. Feed the previz video plus the cue sheet to a video model and it renders your edit.' }
+  ];
+  var i = -1;
+  var ring = document.getElementById('tutRing'), card = document.getElementById('tutCard');
+  function place(sel){
+    var el = document.querySelector(sel);
+    if (!el) return;
+    el.scrollIntoView({block:'center'});
+    setTimeout(function(){
+      var r = el.getBoundingClientRect();
+      ring.style.display = 'block';
+      ring.style.left = (r.left - 8) + 'px'; ring.style.top = (r.top - 8) + 'px';
+      ring.style.width = (r.width + 16) + 'px'; ring.style.height = (r.height + 16) + 'px';
+    }, 120);
+  }
+  function show(n){
+    i = n;
+    if (i < 0 || i >= steps.length) { end(); return; }
+    var st = steps[i];
+    document.getElementById('tutTitle').textContent = st.title;
+    document.getElementById('tutText').textContent = st.text;
+    document.getElementById('tutStep').textContent = 'Step ' + (i + 1) + ' of ' + steps.length;
+    document.getElementById('tutNext').textContent = (i === steps.length - 1) ? 'Done' : 'Next';
+    document.getElementById('tutBack').style.visibility = (i === 0) ? 'hidden' : 'visible';
+    card.style.display = 'block';
+    if (st.prep) {
+      var rows = document.querySelectorAll('#elList > *');
+      for (var j = 0; j < rows.length; j++) { if (rows[j].textContent.indexOf('Crate A') >= 0) { rows[j].click(); break; } }
+      setTimeout(function(){ place(st.sel); }, 450);
+    } else { place(st.sel); }
+  }
+  function end(){ ring.style.display = 'none'; card.style.display = 'none'; }
+  document.getElementById('tutStart').addEventListener('click', function(){
+    document.getElementById('tutWelcome').style.display = 'none'; show(0);
+  });
+  document.getElementById('tutSkip').addEventListener('click', function(){
+    document.getElementById('tutWelcome').style.display = 'none'; end();
+  });
+  document.getElementById('tutNext').addEventListener('click', function(){ show(i + 1); });
+  document.getElementById('tutBack').addEventListener('click', function(){ show(i - 1); });
+  window.addEventListener('resize', function(){ if (i >= 0 && card.style.display === 'block') place(steps[i].sel); });
+})();
+</script>
+</body>
+</html>
