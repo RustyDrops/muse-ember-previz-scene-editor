@@ -21,7 +21,7 @@ GitHub plays these right in the browser when you open each file.
 
 ## Try it live
 
-**[Open the demo scene in the editor](https://rustydrops.github.io/muse-ember-previz-scene-editor/demo/)** (GitHub Pages). It loads the edited shuttle escape scene from the demo video above (`demo/scene.json`, also kept at `scenes/scene-v3-drastic.json`), and on open it asks one question: take the quick 9 step tutorial, or just play with it yourself. Every control is live, move elements, retime keys, add your own, then export your version.
+**[Open the demo scene in the editor](https://rustydrops.github.io/muse-ember-previz-scene-editor/demo/)** (GitHub Pages). It loads the edited shuttle escape scene from the demo video above (`demo/scene.json`, also kept at `scenes/scene-v3-drastic.json`), and on open it asks one question: take the quick 10 step tutorial, or just play with it yourself. Every control is live, move elements, retime keys, add your own, then export your version.
 
 If Pages is not enabled for this repo yet, it can be switched on under Settings, Pages, source: the `main` branch, root folder. The same demo also runs from a local clone: serve the `demo/` folder over http (for example `python3 -m http.server` inside it) and open `index.html`.
 
@@ -51,7 +51,7 @@ Full source spec: [docs/PROMPT.md](docs/PROMPT.md) and [docs/LEGEND.md](docs/LEG
 - **Viewport.** The 3D scene with the colour legend in plain English. Click an element in the scene or in the list to select it.
 - **Timeline, 0 to 9s.** Every element and the camera have draggable keyframes for position, rotation, scale and visibility. Scrub or play to check the choreography at any moment.
 - **Elements panel.** Move and rotate numerically, hide, duplicate, delete, or add a new box, plane or capsule in a legend colour (or any colour).
-- **Camera.** Three editable camera keys with position and look-at, plus a free camera for inspecting the set.
+- **Camera.** Three editable camera keys with position and look-at. In Free camera mode an editor-only gizmo appears in the viewport: a violet camera body and an amber look-at diamond, both a constant easy-to-grab size on screen. Drag the body to slide the selected camera key across the deck (Shift while dragging for height, Alt for fine moves), drag the diamond to aim it, right-drag empty space to pan, and use **Set key from free view** in the Camera panel to capture your current framing as a key at the playhead. The gizmo is never saved in scene.json and never appears in exports.
 - **Markers lane.** Notes pinned to the timeline in two rows, sound (violet) and effects (amber): a zap at 4.5s, a door clang at 8.7s, footsteps, impacts, ambience. Markers are notes for the render prompt, never geometry, and an optional editor-only blip can tick them during playback so you can hear your timing.
 - **Script panel.** Direction beats and dialogue lines by time, with a current-line strip under the viewport showing whatever is in effect at the playhead.
 - **One `scene.json` drives everything.** Import a scene by picker or drag and drop, export it back out, and the editor shows a plain-English summary of what changed versus the scene you loaded.

@@ -24,18 +24,26 @@
       }
       button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]){ min-height:2.25rem; }
       [hidden]{ display:none !important; }
-      .wrap{ max-width:1460px; margin:0 auto; padding:16px; }
+      .wrap{ max-width:none; margin:0 auto; padding:10px; }
 
-      /* Header */
+      /* Header: compact bar so the viewport gets the space */
       .topbar{
-        background:var(--card); border-radius:20px; box-shadow:var(--shadow);
-        padding:16px 20px; display:flex; flex-wrap:wrap; gap:12px;
+        background:var(--card); border-radius:16px; box-shadow:var(--shadow);
+        padding:8px 12px; display:flex; flex-wrap:wrap; gap:8px;
         align-items:center; justify-content:space-between;
       }
-      .topbar h1{ font-size:22px; margin:0; letter-spacing:-.01em; }
-      .topbar .sub{ margin:2px 0 0; color:var(--muted); font-size:13px; }
-      .top-actions{ display:flex; flex-wrap:wrap; gap:8px; }
-      .status{ min-height:20px; color:var(--deep); font-size:13px; font-weight:600; margin:10px 4px 0; }
+      .topbar h1{ font-size:17px; margin:0; letter-spacing:-.01em; }
+      .top-actions{ display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+      .top-actions .btn{
+        padding:4px 10px; font-size:12.5px; min-height:1.8rem;
+        box-shadow:0 2px 8px rgba(28,54,88,.10);
+      }
+      .top-actions .blip-toggle{
+        padding:4px 10px; font-size:12.5px; min-height:1.8rem;
+        box-shadow:0 2px 8px rgba(28,54,88,.10);
+      }
+      .top-actions .blip-toggle input{ width:15px; height:15px; }
+      .status{ min-height:18px; color:var(--deep); font-size:12.5px; font-weight:600; margin:6px 4px 0; }
       .status.err{ color:var(--coral); }
 
       /* Buttons and badges */
@@ -60,11 +68,11 @@
       .badge.amber{ background:#FDF3E0; color:#9A6A00; }
 
       /* Layout */
-      .layout{ display:grid; grid-template-columns:minmax(0,1fr) 364px; gap:16px; margin-top:14px; align-items:start; }
+      .layout{ display:grid; grid-template-columns:minmax(0,1fr) 318px; gap:12px; margin-top:10px; align-items:start; }
       .layout > *, .side > *{ min-width:0; }
-      .side{ display:flex; flex-direction:column; gap:16px; min-width:0; }
-      .card{ background:var(--card); border-radius:20px; box-shadow:var(--shadow); padding:16px; }
-      .card h2{ font-size:16px; margin:0 0 10px; }
+      .side{ display:flex; flex-direction:column; gap:12px; min-width:0; }
+      .card{ background:var(--card); border-radius:16px; box-shadow:var(--shadow); padding:12px; }
+      .card h2{ font-size:15px; margin:0 0 8px; }
       .card-head{ display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px; }
       .card-head h2{ margin:0; }
       .hint{ color:var(--muted); font-size:13px; margin:8px 0 0; }
@@ -76,7 +84,7 @@
       }
       .viewport-box canvas{ display:block; }
       .gl-fallback{ color:#DCE7F3; padding:24px; font-size:14px; }
-      .transport{ display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-top:12px; }
+      .transport{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-top:8px; }
       .time-label{ font-variant-numeric:tabular-nums; font-weight:700; font-size:14px; min-width:172px; }
       .transport input[type="range"]{ flex:1; min-width:120px; accent-color:var(--blue); }
       .seg{ display:inline-flex; background:#E7F0FA; border-radius:999px; padding:3px; }
@@ -131,6 +139,27 @@
       .sw{ width:32px; height:32px; border-radius:10px; border:2px solid transparent; cursor:pointer; padding:0; box-shadow:inset 0 0 0 1px rgba(0,0,0,.12); }
       .sw.sel{ border-color:var(--ink); }
 
+      /* Skippable quick tour: overlaid on the viewport, gone once skipped or finished */
+      .vp-stage{ position:relative; }
+      .tutorial{
+        position:absolute; left:12px; bottom:12px; z-index:6;
+        width:min(330px, calc(100% - 24px));
+        background:var(--card); color:var(--ink); border:1px solid var(--line);
+        border-radius:14px; box-shadow:var(--shadow); padding:12px 14px;
+      }
+      .tutorial h3{ font-size:14px; margin:0; }
+      .tutorial p{ font-size:13px; color:var(--muted); margin:6px 0 0; }
+      .tut-head{ display:flex; justify-content:space-between; align-items:center; gap:8px; }
+      .tut-foot{ display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:10px; }
+      .tut-step{ font-size:12px; font-weight:700; color:var(--muted); font-variant-numeric:tabular-nums; }
+      .tut-nav{ display:flex; gap:6px; }
+      .btn-skip{
+        border:0; background:transparent; color:var(--deep); font-weight:700; font-size:12.5px;
+        cursor:pointer; font-family:inherit; padding:4px 6px; min-height:1.8rem;
+      }
+      .btn-skip:hover{ text-decoration:underline; }
+      details.legend-details summary{ font-size:15px; font-weight:700; cursor:pointer; padding:2px 0; }
+      details.legend-details .legend{ margin-top:8px; }
       /* Camera chips */
       .cam-keys{ display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px; }
       .cam-chip{
@@ -251,7 +280,7 @@
         .topbar, .status{ flex:none; }
         .layout{
           flex:1 1 auto; min-height:0; align-items:stretch;
-          grid-template-columns:minmax(0,1fr) 380px;
+          grid-template-columns:minmax(0,1fr) 318px;
           grid-template-rows:minmax(0,1fr) auto;
           grid-template-areas:"view side" "timeline side";
         }
@@ -266,7 +295,7 @@
         }
         .side{ grid-area:side; overflow-y:auto; min-height:0; min-width:0; padding-right:2px; }
         .side > *{ flex:none; }
-        .timeline-card{ grid-area:timeline; height:250px; }
+        .timeline-card{ grid-area:timeline; height:188px; }
         .timeline-card .card-head, .timeline-card .hint{ flex:none; }
         .timeline-card .tl-wrap{ flex:1 1 auto; min-height:0; overflow-y:auto; }
       }
@@ -289,11 +318,9 @@
   <body>
     <div class="wrap">
       <header class="topbar">
-        <div>
-          <h1>Previz Scene Editor</h1>
-          <p class="sub">9 second sci-fi previz &middot; edit the scene, export scene.json or a standalone player</p>
-        </div>
+        <h1>Previz Scene Editor</h1>
         <div class="top-actions">
+          <button id="btnTutorial" class="btn" type="button">Tutorial</button>
           <button id="btnImport" class="btn" type="button">Import scene.json</button>
           <input type="file" id="fileInput" accept=".json,application/json" hidden />
           <button id="btnReset" class="btn" type="button">Reset to built-in</button>
@@ -307,7 +334,23 @@
 
       <div class="layout">
         <section class="card vp-card">
-          <div class="vp-stage"><div id="gl" class="viewport-box"></div></div>
+          <div class="vp-stage">
+            <div id="gl" class="viewport-box"></div>
+            <div id="tutorial" class="tutorial" role="dialog" aria-label="Quick tutorial">
+              <div class="tut-head">
+                <h3 id="tutTitle">Play &amp; scrub</h3>
+                <button id="btnSkipTutorial" class="btn-skip" type="button">Skip tutorial</button>
+              </div>
+              <p id="tutText">Press Play, or drag the timeline or the scrub bar to move through the 9 second shot.</p>
+              <div class="tut-foot">
+                <span id="tutStep" class="tut-step">1 / 4</span>
+                <div class="tut-nav">
+                  <button id="btnTutBack" class="btn btn-small" type="button" disabled>Back</button>
+                  <button id="btnTutNext" class="btn btn-small btn-primary" type="button">Next</button>
+                </div>
+              </div>
+            </div>
+          </div>
           <div id="currentLine" class="current-line upcoming"><span>No script entries yet.</span></div>
           <div class="transport">
             <button id="btnPlay" class="btn btn-primary" type="button">Play</button>
@@ -318,13 +361,14 @@
               <button id="btnCamFree" class="seg-btn" type="button">Free camera</button>
             </div>
           </div>
-          <p class="hint">Click an element in the viewport to select it. In free camera mode, drag to orbit and scroll to zoom.</p>
         </section>
 
         <aside class="side">
           <section class="card">
-            <h2>Legend</h2>
-            <ul id="legendList" class="legend"></ul>
+            <details class="legend-details">
+              <summary>Legend</summary>
+              <ul id="legendList" class="legend"></ul>
+            </details>
           </section>
 
           <section class="card">
@@ -349,7 +393,7 @@
 
           <section class="card">
             <div class="card-head"><h2>Keyframe editor</h2><span id="edBadge" class="badge">Nothing selected</span></div>
-            <p id="edEmpty" class="hint" style="margin-top:0">Select a keyframe dot on the timeline, an element above, or a camera key below.</p>
+            <p id="edEmpty" class="hint" style="margin-top:0">Nothing selected.</p>
             <div id="edBody" hidden>
               <div class="ed-actions">
                 <button id="btnAddKey" class="btn btn-small" type="button">Add key at playhead</button>
@@ -394,10 +438,12 @@
           </section>
 
           <section class="card">
-            <div class="card-head"><h2>Camera</h2><span class="badge violet">Animated camera</span></div>
+            <div class="card-head"><h2>Camera</h2></div>
             <div id="camKeys" class="cam-keys"></div>
-            <button id="btnAddCamKey" class="btn btn-small" type="button">Add camera key at playhead</button>
-            <p class="hint">Select a camera key chip or a violet timeline dot to edit its time, position and look-at target in the keyframe editor.</p>
+            <div class="ed-actions" style="margin-top:0">
+              <button id="btnAddCamKey" class="btn btn-small" type="button">Add camera key at playhead</button>
+              <button id="btnCaptureFree" class="btn btn-small btn-violet" type="button">Set key from free view</button>
+            </div>
           </section>
 
           <section class="card">
@@ -406,7 +452,7 @@
               <button id="btnAddSoundMarker" class="btn btn-small" type="button">Add sound marker at playhead</button>
               <button id="btnAddVfxMarker" class="btn btn-small" type="button">Add VFX marker at playhead</button>
             </div>
-            <p id="mkEmpty" class="hint" style="margin-top:0">Click a diamond in the Markers lane of the timeline to edit it. Sound markers are violet on the upper row, VFX markers are amber on the lower row. Markers are notes only and never appear in the 3D scene.</p>
+            <p id="mkEmpty" class="hint" style="margin-top:0">No marker selected.</p>
             <div id="mkBody" hidden>
               <label class="fld"><span>Time (s)</span><input id="mTime" type="number" step="0.01" min="0" /></label>
               <div class="fld"><span>Type</span>
@@ -432,7 +478,7 @@
             <div class="card-head"><h2>Script</h2><span id="scriptCount" class="badge"></span></div>
             <div id="scriptList" class="script-list"></div>
             <button id="btnAddScript" class="btn btn-small" type="button">Add script entry at playhead</button>
-            <p id="scEmpty" class="hint">Select a script entry above to edit it. Use speaker DIRECTION for stage directions.</p>
+            <p id="scEmpty" class="hint">No entry selected.</p>
             <div id="scBody" hidden>
               <hr class="sep" />
               <label class="fld"><span>Time (s)</span><input id="sTime" type="number" step="0.01" min="0" /></label>
@@ -457,7 +503,6 @@
           <div class="tl-labels" id="tlLabels"></div>
           <div class="tl-tracks" id="tlTracks"><div class="tl-playhead" id="tlPlayhead"></div></div>
         </div>
-        <p class="hint">Drag a dot sideways to move a keyframe in time. Click or drag on a track to scrub. The coral line is the playhead.</p>
       </section>
       </div>
     </div>
@@ -656,6 +701,9 @@ var renderer=null, threeScene=null, camScene=null, camFree=null, raycaster=null;
 var meshes = {};
 var freeCam = { theta:0.65, phi:1.02, radius:27, target:null };
 var threeOK = (typeof THREE !== 'undefined');
+/* Editor-only camera gizmo: never part of scene.elements, scene.json or exports. */
+var camGizmoGroup = null, gizmoBodyGroup = null, gizmoTargetMesh = null;
+var gizmoFrustumLines = null, gizmoLinkLine = null, gizmoDragState = null;
 
 function buildMesh(el){
   var g = new THREE.Group();
@@ -703,6 +751,241 @@ function updateFreeCam(){
   );
   camFree.lookAt(freeCam.target);
 }
+function buildCamGizmo(){
+  if (!threeOK || !threeScene || camGizmoGroup) return;
+  camGizmoGroup = new THREE.Group();
+  camGizmoGroup.name = '__editorCameraGizmo';
+  gizmoBodyGroup = new THREE.Group();
+  var bodyMat = new THREE.MeshLambertMaterial({ color:0x7B61FF, emissive:0x2A1A66 });
+  var body = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.6, 1.25), bodyMat);
+  body.userData.gizmo = 'camera';
+  var topBox = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.24, 0.55), bodyMat);
+  topBox.position.set(0, 0.42, -0.1); topBox.userData.gizmo = 'camera';
+  var lensMat = new THREE.MeshLambertMaterial({ color:0x241A52, emissive:0x120A33 });
+  var lens = new THREE.Mesh(new THREE.ConeGeometry(0.32, 0.7, 20), lensMat);
+  lens.rotation.x = Math.PI/2; lens.position.set(0, 0, 0.95); lens.userData.gizmo = 'camera';
+  var ring = new THREE.Mesh(new THREE.TorusGeometry(0.38, 0.05, 10, 24), new THREE.MeshBasicMaterial({ color:0xFFFFFF }));
+  ring.position.set(0, 0, 0.66); ring.userData.gizmo = 'camera';
+  /* Invisible grab proxy: a fat sphere around the body so the gizmo is easy
+     to pick up even though the visible body is small in world units. The
+     group is scaled to a constant screen size in syncCamGizmo, and the proxy
+     scales with it. Opacity 0 + no depth write: it never shows. */
+  var hitMat = new THREE.MeshBasicMaterial({ transparent:true, opacity:0, depthWrite:false });
+  var bodyHit = new THREE.Mesh(new THREE.SphereGeometry(1.5, 12, 10), hitMat);
+  bodyHit.userData.gizmo = 'camera';
+  gizmoBodyGroup.add(body); gizmoBodyGroup.add(topBox); gizmoBodyGroup.add(lens); gizmoBodyGroup.add(ring); gizmoBodyGroup.add(bodyHit);
+  gizmoBodyGroup.traverse(function(o){ o.userData.gizmo = 'camera'; });
+  camGizmoGroup.add(gizmoBodyGroup);
+  gizmoTargetMesh = new THREE.Mesh(
+    new THREE.OctahedronGeometry(0.5),
+    new THREE.MeshBasicMaterial({ color:0xEFA00C })
+  );
+  gizmoTargetMesh.userData.gizmo = 'target';
+  var targetRing = new THREE.Mesh(new THREE.TorusGeometry(0.68, 0.05, 10, 28), new THREE.MeshBasicMaterial({ color:0xEFA00C }));
+  targetRing.userData.gizmo = 'target';
+  gizmoTargetMesh.add(targetRing);
+  var targetHit = new THREE.Mesh(new THREE.SphereGeometry(1.3, 12, 10), hitMat);
+  targetHit.userData.gizmo = 'target';
+  gizmoTargetMesh.add(targetHit);
+  camGizmoGroup.add(gizmoTargetMesh);
+  var frustumGeo = new THREE.BufferGeometry();
+  frustumGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(16*3), 3));
+  gizmoFrustumLines = new THREE.LineSegments(frustumGeo, new THREE.LineBasicMaterial({ color:0x7B61FF, transparent:true, opacity:0.9 }));
+  gizmoFrustumLines.raycast = function(){};
+  gizmoFrustumLines.frustumCulled = false;
+  camGizmoGroup.add(gizmoFrustumLines);
+  var linkGeo = new THREE.BufferGeometry();
+  linkGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(2*3), 3));
+  gizmoLinkLine = new THREE.Line(linkGeo, new THREE.LineBasicMaterial({ color:0xEFA00C, transparent:true, opacity:0.85 }));
+  gizmoLinkLine.raycast = function(){};
+  gizmoLinkLine.frustumCulled = false;
+  camGizmoGroup.add(gizmoLinkLine);
+  camGizmoGroup.visible = false;
+  threeScene.add(camGizmoGroup);
+}
+function gizmoSourceKey(){
+  if (sel && sel.kind === 'cam') return sel.key;
+  return null;
+}
+function syncCamGizmo(){
+  if (!camGizmoGroup) return;
+  var show = camMode === 'free';
+  camGizmoGroup.visible = show;
+  if (!show) return;
+  var src = null;
+  var k = gizmoSourceKey();
+  if (k) src = { pos:k.pos, lookAt:(k.lookAt || [0,1,0]) };
+  else src = sampleCamKey(currentTime);
+  if (!src) { camGizmoGroup.visible = false; return; }
+  var pos = new THREE.Vector3(src.pos[0], src.pos[1], src.pos[2]);
+  var tgt = new THREE.Vector3(src.lookAt[0], src.lookAt[1], src.lookAt[2]);
+  gizmoBodyGroup.position.copy(pos);
+  gizmoBodyGroup.lookAt(tgt);
+  /* Constant screen size: scale the handles by their distance from the free
+     camera, so they stay just as grabbable from across the set as up close.
+     Only the body and target groups scale; the frustum and link line are
+     separate children of camGizmoGroup and keep true world size. */
+  var camDist = camFree ? camFree.position.distanceTo(pos) : 24;
+  gizmoBodyGroup.scale.setScalar(clamp(camDist * 0.06, 1, 7));
+  if (gizmoTargetMesh){
+    gizmoTargetMesh.position.copy(tgt);
+    var tgtDist = camFree ? camFree.position.distanceTo(tgt) : 24;
+    gizmoTargetMesh.scale.setScalar(clamp(tgtDist * 0.055, 0.9, 6));
+  }
+  var lp = gizmoLinkLine.geometry.attributes.position.array;
+  lp[0]=pos.x; lp[1]=pos.y; lp[2]=pos.z; lp[3]=tgt.x; lp[4]=tgt.y; lp[5]=tgt.z;
+  gizmoLinkLine.geometry.attributes.position.needsUpdate = true;
+  var forward = tgt.clone().sub(pos);
+  var dist = forward.length();
+  if (dist < 0.001) forward.set(0,0,-1); else forward.normalize();
+  var frustumLen = clamp(dist * 0.88, 1.4, 7);
+  var upRef = Math.abs(forward.y) > 0.92 ? new THREE.Vector3(1,0,0) : new THREE.Vector3(0,1,0);
+  var right = new THREE.Vector3().crossVectors(forward, upRef).normalize();
+  var up2 = new THREE.Vector3().crossVectors(right, forward).normalize();
+  var halfH = Math.tan(55 * Math.PI/180 / 2) * frustumLen;
+  var aspect = (camScene && camScene.aspect) ? camScene.aspect : 1.6;
+  var halfW = halfH * aspect;
+  var center = pos.clone().add(forward.clone().multiplyScalar(frustumLen));
+  var corners = [
+    center.clone().add(right.clone().multiplyScalar(-halfW)).add(up2.clone().multiplyScalar(halfH)),
+    center.clone().add(right.clone().multiplyScalar(halfW)).add(up2.clone().multiplyScalar(halfH)),
+    center.clone().add(right.clone().multiplyScalar(halfW)).add(up2.clone().multiplyScalar(-halfH)),
+    center.clone().add(right.clone().multiplyScalar(-halfW)).add(up2.clone().multiplyScalar(-halfH))
+  ];
+  var fp = gizmoFrustumLines.geometry.attributes.position.array;
+  var idx = 0;
+  function put(v){ fp[idx++]=v.x; fp[idx++]=v.y; fp[idx++]=v.z; }
+  for (var i=0;i<4;i++){ put(pos); put(corners[i]); }
+  for (var j=0;j<4;j++){ put(corners[j]); put(corners[(j+1)%4]); }
+  gizmoFrustumLines.geometry.attributes.position.needsUpdate = true;
+}
+function setRayFromEvent(e){
+  var rect = renderer.domElement.getBoundingClientRect();
+  var mouse = new THREE.Vector2(((e.clientX-rect.left)/rect.width)*2-1, -((e.clientY-rect.top)/rect.height)*2+1);
+  raycaster.setFromCamera(mouse, camFree);
+  return raycaster.ray;
+}
+function pickGizmo(e){
+  if (!camGizmoGroup || !camGizmoGroup.visible || !renderer) return null;
+  setRayFromEvent(e);
+  var targets = [];
+  if (gizmoBodyGroup) targets.push(gizmoBodyGroup);
+  if (gizmoTargetMesh) targets.push(gizmoTargetMesh);
+  var hits = raycaster.intersectObjects(targets, true);
+  for (var i=0;i<hits.length;i++){
+    var g = hits[i].object.userData.gizmo;
+    if (g) return g;
+    var p = hits[i].object.parent;
+    while (p){ if (p.userData && p.userData.gizmo) return p.userData.gizmo; p = p.parent; }
+  }
+  return null;
+}
+function ensureGizmoKey(){
+  if (sel && sel.kind === 'cam') return sel.key;
+  var k = addKeyForCamera();
+  buildTimeline(); buildCamChips(); showEditor();
+  return k;
+}
+function gizmoKeyPos(key, mode){
+  var a = mode === 'camera' ? key.pos : (key.lookAt || [0,1,0]);
+  return new THREE.Vector3(a[0], a[1], a[2]);
+}
+/* Dragging happens on a ground plane (constant height) by default, which is
+   how a camera usually travels around a set. Holding Shift switches to a
+   vertical plane facing the viewer, and only the height is taken from it.
+   The old screen-facing plane mixed height into every sideways drag, which
+   made the gizmo swim up and down while you moved it. */
+function dragPlaneFor(axisMode, objPos){
+  var plane = new THREE.Plane();
+  if (axisMode === 'y'){
+    var dir = new THREE.Vector3();
+    camFree.getWorldDirection(dir);
+    dir.y = 0;
+    if (dir.lengthSq() < 0.0001) dir.set(0, 0, -1);
+    dir.normalize();
+    plane.setFromNormalAndCoplanarPoint(dir, objPos);
+  } else {
+    plane.setFromNormalAndCoplanarPoint(new THREE.Vector3(0, 1, 0), objPos);
+  }
+  return plane;
+}
+function startGizmoDrag(e, mode){
+  var key = ensureGizmoKey();
+  if (!key) return false;
+  var objPos = gizmoKeyPos(key, mode);
+  var axisMode = e.shiftKey ? 'y' : 'xz';
+  var plane = dragPlaneFor(axisMode, objPos);
+  var ray = setRayFromEvent(e);
+  var hitPt = new THREE.Vector3();
+  if (!ray.intersectPlane(plane, hitPt)) return false;
+  gizmoDragState = { mode:mode, key:key, axisMode:axisMode, plane:plane, offset:objPos.clone().sub(hitPt), startPos:objPos.clone() };
+  setStatus(mode === 'camera'
+    ? 'Moving camera key at t=' + key.t.toFixed(2) + 's. Shift = height, Alt = fine.'
+    : 'Aiming camera key at t=' + key.t.toFixed(2) + 's. Shift = height, Alt = fine.');
+  return true;
+}
+function moveGizmoDrag(e){
+  if (!gizmoDragState) return;
+  var st = gizmoDragState;
+  var ray = setRayFromEvent(e);
+  var cur = gizmoKeyPos(st.key, st.mode);
+  var want = e.shiftKey ? 'y' : 'xz';
+  if (want !== st.axisMode){
+    /* Modifier pressed or released mid-drag: re-anchor on the new plane so
+       the handle does not jump when the drag mode flips. */
+    st.axisMode = want;
+    st.plane = dragPlaneFor(want, cur);
+    var hp = new THREE.Vector3();
+    if (ray.intersectPlane(st.plane, hp)) st.offset = cur.clone().sub(hp);
+    st.startPos = cur.clone();
+  }
+  /* Skip near-parallel ray/plane angles: the intersection point races off
+     to huge distances there, which reads as the handle flying away. */
+  if (Math.abs(ray.direction.dot(st.plane.normal)) < 0.08) return;
+  var pt = new THREE.Vector3();
+  if (!ray.intersectPlane(st.plane, pt)) return;
+  var np = pt.add(st.offset);
+  if (e.altKey) np = st.startPos.clone().add(np.clone().sub(st.startPos).multiplyScalar(0.25));
+  if (st.axisMode === 'y'){ np.x = cur.x; np.z = cur.z; }
+  else { np.y = cur.y; }
+  np.x = clamp(np.x, -40, 40);
+  np.y = clamp(np.y, 0.1, 40);
+  np.z = clamp(np.z, -50, 50);
+  var key = st.key;
+  if (gizmoDragState.mode === 'camera'){
+    key.pos = [r2(np.x), r2(np.y), r2(np.z)];
+    if (sel && sel.kind === 'cam' && sel.key === key){
+      $('kPosX').value = key.pos[0]; $('kPosY').value = key.pos[1]; $('kPosZ').value = key.pos[2];
+    }
+  } else {
+    key.lookAt = [r2(np.x), r2(np.y), r2(np.z)];
+    if (sel && sel.kind === 'cam' && sel.key === key){
+      $('kLookX').value = key.lookAt[0]; $('kLookY').value = key.lookAt[1]; $('kLookZ').value = key.lookAt[2];
+    }
+  }
+  syncCamGizmo();
+  /* Keep the scene camera preview in sync without rebuilding the timeline mid-drag. */
+  var ck = sampleCamKey(currentTime);
+  if (ck && camScene){ camScene.position.set(ck.pos[0], ck.pos[1], ck.pos[2]); camScene.lookAt(ck.lookAt[0], ck.lookAt[1], ck.lookAt[2]); }
+  renderFrame(); updateDiff();
+}
+function endGizmoDrag(){
+  if (!gizmoDragState) return;
+  var key = gizmoDragState.key;
+  gizmoDragState = null;
+  buildTimeline(); buildCamChips(); showEditor(); applyTime(); updateDiff();
+  setStatus('Camera key at t=' + key.t.toFixed(2) + 's updated from the gizmo.');
+}
+function captureFreeView(){
+  if (!threeOK || !camFree){ setStatus('The 3D viewport is not available, so the free view cannot be captured.', true); return; }
+  if (camMode !== 'free') setCamMode('free');
+  var k = addKeyForCamera();
+  k.pos = [r2(camFree.position.x), r2(camFree.position.y), r2(camFree.position.z)];
+  k.lookAt = [r2(freeCam.target.x), r2(freeCam.target.y), r2(freeCam.target.z)];
+  refreshAfterKeyStructure();
+  syncCamGizmo(); renderFrame();
+  setStatus('Camera key at t=' + k.t.toFixed(2) + 's set from the free camera view.');
+}
 function initThree(){
   var box = $('gl');
   if (!threeOK){
@@ -728,6 +1011,7 @@ function initThree(){
   var dl = new THREE.DirectionalLight(0xffffff, 0.55); dl.position.set(6, 12, 8); threeScene.add(dl);
   var dl2 = new THREE.DirectionalLight(0xffffff, 0.25); dl2.position.set(-8, 6, -10); threeScene.add(dl2);
   raycaster = new THREE.Raycaster();
+  buildCamGizmo();
   updateFreeCam();
   function resize(){
     var w = box.clientWidth, h = box.clientHeight;
@@ -746,30 +1030,71 @@ function initThree(){
   var pDown = null, pMoved = false;
   var cvs = renderer.domElement;
   cvs.addEventListener('pointerdown', function(e){
-    pDown = { x:e.clientX, y:e.clientY }; pMoved = false;
+    if (camMode === 'free' && e.button === 0){
+      var gz = pickGizmo(e);
+      if (gz){
+        try { cvs.setPointerCapture(e.pointerId); } catch(err){}
+        if (startGizmoDrag(e, gz === 'target' ? 'target' : 'camera')){
+          pDown = null; pMoved = true;
+          cvs.style.cursor = 'grabbing';
+          return;
+        }
+      }
+    }
+    /* Right-drag (or Shift-drag on empty space) pans the free camera;
+       plain drag orbits. The mode is fixed at pointerdown. */
+    pDown = { x:e.clientX, y:e.clientY, sx:e.clientX, sy:e.clientY,
+      mode:(camMode === 'free' && (e.button === 2 || e.shiftKey)) ? 'pan' : 'orbit' };
+    pMoved = false;
     try { cvs.setPointerCapture(e.pointerId); } catch(err){}
   });
   cvs.addEventListener('pointermove', function(e){
+    if (gizmoDragState){ moveGizmoDrag(e); return; }
+    if (camMode === 'free' && !pDown){
+      var hover = pickGizmo(e);
+      cvs.style.cursor = hover ? 'grab' : '';
+    }
     if (!pDown) return;
     var dx = e.clientX - pDown.x, dy = e.clientY - pDown.y;
-    if (Math.abs(e.clientX - (pDown.sx||pDown.x)) > 4 || Math.abs(e.clientY - (pDown.sy||pDown.y)) > 4) pMoved = true;
+    if (Math.abs(e.clientX - pDown.sx) > 4 || Math.abs(e.clientY - pDown.sy) > 4) pMoved = true;
     if (camMode==='free'){
-      freeCam.theta -= dx*0.006;
-      freeCam.phi = clamp(freeCam.phi - dy*0.006, 0.15, 1.52);
-      pDown = { x:e.clientX, y:e.clientY, sx:pDown.sx||pDown.x, sy:pDown.sy||pDown.y };
-      updateFreeCam(); renderFrame();
+      if (pDown.mode === 'pan'){
+        /* Grab-the-world pan: move the orbit target along the camera's own
+           right and up axes, scaled by distance so it tracks the pointer. */
+        var ps = freeCam.radius * 0.0016;
+        var right = new THREE.Vector3().setFromMatrixColumn(camFree.matrix, 0);
+        var upv = new THREE.Vector3().setFromMatrixColumn(camFree.matrix, 1);
+        freeCam.target.add(right.multiplyScalar(-dx*ps)).add(upv.multiplyScalar(dy*ps));
+        freeCam.target.x = clamp(freeCam.target.x, -30, 30);
+        freeCam.target.y = clamp(freeCam.target.y, 0, 25);
+        freeCam.target.z = clamp(freeCam.target.z, -40, 40);
+        cvs.style.cursor = 'move';
+      } else {
+        freeCam.theta -= dx*0.006;
+        freeCam.phi = clamp(freeCam.phi - dy*0.006, 0.15, 1.52);
+      }
+      pDown = { x:e.clientX, y:e.clientY, sx:pDown.sx, sy:pDown.sy, mode:pDown.mode };
+      updateFreeCam(); syncCamGizmo(); renderFrame();
     }
   });
   cvs.addEventListener('pointerup', function(e){
-    if (pDown && !pMoved) pickElement(e);
+    if (gizmoDragState){ endGizmoDrag(); cvs.style.cursor = ''; return; }
+    if (pDown && !pMoved && e.button === 0) pickElement(e);
+    pDown = null;
+    cvs.style.cursor = '';
+  });
+  cvs.addEventListener('pointercancel', function(){
+    if (gizmoDragState){ endGizmoDrag(); cvs.style.cursor = ''; }
     pDown = null;
   });
   cvs.addEventListener('wheel', function(e){
     if (camMode!=='free') return;
     e.preventDefault();
     freeCam.radius = clamp(freeCam.radius * (1 + e.deltaY*0.001), 4, 80);
-    updateFreeCam(); renderFrame();
+    updateFreeCam(); syncCamGizmo(); renderFrame();
   }, { passive:false });
+  /* Right-drag pans, so the browser menu must not interrupt it. */
+  cvs.addEventListener('contextmenu', function(e){ e.preventDefault(); });
 }
 function pickElement(e){
   if (!threeOK || !renderer) return;
@@ -787,6 +1112,7 @@ function pickElement(e){
 }
 function renderFrame(){
   if (!renderer) return;
+  syncCamGizmo();
   renderer.render(threeScene, camMode==='free' ? camFree : camScene);
 }
 
@@ -806,6 +1132,7 @@ function applyTime(){
       camScene.position.set(ck.pos[0], ck.pos[1], ck.pos[2]);
       camScene.lookAt(ck.lookAt[0], ck.lookAt[1], ck.lookAt[2]);
     }
+    syncCamGizmo();
     renderFrame();
   }
   updateTransport();
@@ -825,7 +1152,7 @@ function updateCurrentLine(){
   var entries = sortedScript();
   if (!entries.length){
     el.className = 'current-line upcoming';
-    el.innerHTML = '<span>No script entries yet. Add one in the Script panel.</span>';
+    el.innerHTML = '<span>No script entries yet.</span>';
     el.title = '';
     return;
   }
@@ -1104,6 +1431,8 @@ function showEditor(){
   }
   var ks = ownerKeys();
   $('btnDelKey').disabled = !ks || ks.length<=1;
+  if (typeof syncCamGizmo === 'function') syncCamGizmo();
+  if (typeof renderFrame === 'function' && renderer) renderFrame();
 }
 function afterKeyEdit(rebuild){
   sortSelKeys();
@@ -1317,7 +1646,7 @@ function updateDiff(){
   var sR = compareList(baseline.script, scene.script, scriptSig);
   var msChanged = mR.added||mR.removed||mR.edited||sR.added||sR.removed||sR.edited;
   if (!added.length && !removed.length && !kAdd && !kRem && !kEdit && !editedEls.length && !msChanged){
-    box.innerHTML = '<p class="none">No changes yet. Anything you edit is compared here against the scene you loaded.</p>';
+    box.innerHTML = '<p class="none">No changes yet.</p>';
     return;
   }
   var html = '';
@@ -1429,11 +1758,11 @@ function download(filename, text, mime){
 }
 $('btnExportJson').addEventListener('click', function(){
   download('scene.json', JSON.stringify(scene, null, 2), 'application/json');
-  setStatus('Exported scene.json. Import it back here any time to check the round trip.');
+  setStatus('Exported scene.json.');
 });
 $('btnExportHtml').addEventListener('click', function(){
   download('previz-standalone.html', buildStandalone(), 'text/html');
-  setStatus('Exported a standalone playable previz page with the current scene embedded.');
+  setStatus('Exported standalone HTML.');
 });
 
 /* Standalone player: this function is never run in the editor. Its source is
@@ -1590,7 +1919,7 @@ function addMarker(type){
   scene.markers.push(m);
   selMarkerId = m.id;
   afterMarkerEdit();
-  setStatus('Added ' + (type==='vfx' ? 'VFX' : 'sound') + ' marker at t=' + m.t + 's. Edit its name and note in the Marker panel.');
+  setStatus('Added ' + (type==='vfx' ? 'VFX' : 'sound') + ' marker at t=' + m.t + 's.');
 }
 $('btnAddSoundMarker').addEventListener('click', function(){ addMarker('sound'); });
 $('btnAddVfxMarker').addEventListener('click', function(){ addMarker('vfx'); });
@@ -1692,7 +2021,7 @@ $('btnAddScript').addEventListener('click', function(){
   selScriptId = s.id;
   currentTime = s.t;
   afterScriptEdit(); applyTime();
-  setStatus('Added script entry at t=' + s.t + 's. Edit its speaker and line in the Script panel.');
+  setStatus('Added script entry at t=' + s.t + 's.');
 });
 $('sTime').addEventListener('change', function(){
   var s = curScript(); if (!s) return;
@@ -1752,7 +2081,7 @@ function buildCueSheet(){
 }
 $('btnExportCues').addEventListener('click', function(){
   download('shuttle-escape-cue-sheet.md', buildCueSheet(), 'text/markdown');
-  setStatus('Exported the cue sheet: markers and script in time order, ready to paste into a Muse Video prompt.');
+  setStatus('Exported cue sheet.');
 });
 
 /* ============================== transport ============================== */
@@ -1768,17 +2097,47 @@ function setCamMode(mode){
   camMode = mode;
   $('btnCamScene').classList.toggle('active', mode==='scene');
   $('btnCamFree').classList.toggle('active', mode==='free');
+  syncCamGizmo();
   renderFrame();
+  if (mode === 'free') setStatus('Free camera: drag the violet camera to move it, the amber diamond to aim it.');
 }
 $('btnCamScene').addEventListener('click', function(){ setCamMode('scene'); });
 $('btnCamFree').addEventListener('click', function(){ setCamMode('free'); });
+$('btnCaptureFree').addEventListener('click', function(){ captureFreeView(); });
+
+/* ============================== tutorial (skippable) ============================== */
+var TUT_STEPS = [
+  { title:'Play & scrub', text:'Press Play, or drag the timeline or the scrub bar to move through the 9 second shot.' },
+  { title:'Edit keys', text:'Click an element in the viewport or a dot on the timeline, then edit its key in the side panel.' },
+  { title:'Move the camera', text:'Switch to Free camera. Drag the violet camera to move the shot, the amber diamond to aim it. Shift drag changes height, Alt drag is fine. Set key from free view captures a framing.' },
+  { title:'Export', text:'Use the top bar to export scene.json, a cue sheet, or a standalone HTML player.' }
+];
+var tutIndex = 0;
+function showTutorialStep(){
+  var step = TUT_STEPS[tutIndex];
+  $('tutTitle').textContent = step.title;
+  $('tutText').textContent = step.text;
+  $('tutStep').textContent = (tutIndex + 1) + ' / ' + TUT_STEPS.length;
+  $('btnTutBack').disabled = tutIndex === 0;
+  $('btnTutNext').textContent = tutIndex === TUT_STEPS.length - 1 ? 'Done' : 'Next';
+}
+function hideTutorial(){ $('tutorial').hidden = true; }
+function showTutorial(){ tutIndex = 0; showTutorialStep(); $('tutorial').hidden = false; }
+$('btnSkipTutorial').addEventListener('click', hideTutorial);
+$('btnTutorial').addEventListener('click', showTutorial);
+$('btnTutBack').addEventListener('click', function(){ if (tutIndex > 0){ tutIndex--; showTutorialStep(); } });
+$('btnTutNext').addEventListener('click', function(){
+  if (tutIndex >= TUT_STEPS.length - 1){ hideTutorial(); return; }
+  tutIndex++; showTutorialStep();
+});
+showTutorialStep();
 
 /* ============================== init ============================== */
 buildLegend();
 buildSwatches();
 initThree();
 loadScene(BUILTIN, '');
-setStatus('Real Ember previz scene integrated from previz/index.html, verified against LEGEND.md.');
+setStatus('');
 requestAnimationFrame(loop);
     </script>
   </body>
