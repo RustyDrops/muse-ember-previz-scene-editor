@@ -1,0 +1,31 @@
+# Shuttle escape: cue sheet (scene v3, with sound and line)
+
+- 0.00s [SOUND] Airlock door whoosh — heavy doors slide apart, air hiss
+- 0.00s [VFX] Airlock light spill — light spills from opening as doors part
+- 0.00s [SOUND] Bay ambience bed — low station hum, distant machinery, whole scene
+- 0.00s [SOUND] Nova boots sprint — fast boots on steel deck, left to centre
+- 0.00s [DIRECTION] Airlock doors slide open. Two raiders inside.
+- 1.00s [SOUND] Raider boots advance — two sets of heavy boots out of the airlock
+- 1.00s [DIRECTION] Nova sprints diagonally across the deck toward Crate A.
+- 3.00s [DIRECTION] Nova slides into cover behind Crate A.
+- 3.20s [SOUND] Slide scrape — Nova slides on deck into cover
+- 4.50s [SOUND] Bolt 1 zap — sharp energy crack from Raider 1
+- 4.50s [VFX] Bolt 1 flash and impact sparks — magenta flash, sparks off Crate A
+- 4.50s [DIRECTION] Raider 1 fires. Bolt hits Crate A.
+- 4.75s [SOUND] Bolt 1 crate impact — thud and scorch sizzle on Crate A right after the zap
+- 5.50s [SOUND] Vault effort — fabric rustle and a short effort breath as Nova vaults Crate A, no words
+- 5.50s [DIRECTION] Nova vaults Crate A and runs for the shuttle ramp.
+- 5.80s [VFX] Vault motion — Nova arcs over Crate A, slight motion emphasis
+- 6.50s [SOUND] Bolt 2 zap, miss — zap past Nova, sizzle hit on deck
+- 6.50s [VFX] Bolt 2 deck scorch — scorch mark and sparks at (2.0, 0, 4.0)
+- 6.50s [DIRECTION] Raider 2 fires and misses, bolt scorches the deck.
+- 6.60s [DIALOGUE] Nova line — Nova, cheeky and out of breath, calls back as she reaches the top of the ramp
+- 6.60s [NOVA] So long! Auf Wiedersehen!
+- 7.00s [SOUND] Raider pursuit boots — raiders start running, boots getting louder
+- 7.00s [DIRECTION] Raiders start pursuit.
+- 7.50s [SOUND] Ramp hydraulics — hydraulic whine under Nova's steps on the ramp
+- 7.50s [DIRECTION] Nova runs up the ramp into the shuttle.
+- 7.80s [SOUND] Ramp footsteps — fast steps up metal ramp
+- 8.70s [SOUND] Shuttle door clunk — door slides shut, solid clunk
+- 8.70s [SOUND] Shuttle door clang — heavy door slides shut, metallic clang and seal hiss, final sound
+- 8.70s [DIRECTION] Shuttle door slides shut. End.

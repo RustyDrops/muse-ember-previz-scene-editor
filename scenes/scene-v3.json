@@ -1,0 +1,1623 @@
+{
+ "duration": 9,
+ "fps": 24,
+ "camera": {
+  "keys": [
+   {
+    "t": 0,
+    "pos": [
+     -4.5,
+     1.7,
+     13
+    ],
+    "lookAt": [
+     0,
+     1.2,
+     -6
+    ]
+   },
+   {
+    "t": 4.5,
+    "pos": [
+     -1.5,
+     1.9,
+     7
+    ],
+    "lookAt": [
+     2,
+     1,
+     -2
+    ]
+   },
+   {
+    "t": 9,
+    "pos": [
+     1.2,
+     2.1,
+     3.5
+    ],
+    "lookAt": [
+     4,
+     1.4,
+     8.5
+    ]
+   }
+  ]
+ },
+ "elements": [
+  {
+   "id": "deck",
+   "name": "Deck",
+   "type": "plane",
+   "color": "#808080",
+   "size": [
+    12,
+    40
+   ],
+   "keys": [
+    {
+     "t": 0,
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "rotY": 0,
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "visible": true
+    }
+   ],
+   "rotX": -90
+  },
+  {
+   "id": "wall-l",
+   "name": "Back wall left",
+   "type": "box",
+   "color": "#5f7086",
+   "size": [
+    4,
+    5,
+    0.5
+   ],
+   "keys": [
+    {
+     "t": 0,
+     "pos": [
+      -4,
+      2.5,
+      -19
+     ],
+     "rotY": 0,
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "visible": true
+    }
+   ]
+  },
+  {
+   "id": "wall-r",
+   "name": "Back wall right",
+   "type": "box",
+   "color": "#5f7086",
+   "size": [
+    4,
+    5,
+    0.5
+   ],
+   "keys": [
+    {
+     "t": 0,
+     "pos": [
+      4,
+      2.5,
+      -19
+     ],
+     "rotY": 0,
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "visible": true
+    }
+   ]
+  },
+  {
+   "id": "wall-t",
+   "name": "Back wall top",
+   "type": "box",
+   "color": "#5f7086",
+   "size": [
+    4,
+    1,
+    0.5
+   ],
+   "keys": [
+    {
+     "t": 0,
+     "pos": [
+      0,
+      4.5,
+      -19
+     ],
+     "rotY": 0,
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "visible": true
+    }
+   ]
+  },
+  {
+   "id": "door-l",
+   "name": "Airlock door left",
+   "type": "box",
+   "color": "#5f7086",
+   "size": [
+    2,
+    4,
+    0.3
+   ],
+   "keys": [
+    {
+     "t": 0,
+     "pos": [
+      -1,
+      2,
+      -19
+     ],
+     "rotY": 0,
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "visible": true
+    },
+    {
+     "t": 1,
+     "pos": [
+      -3,
+      2,
+      -19
+     ],
+     "rotY": 0,
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "visible": true
+    },
+    {
+     "t": 9,
+     "pos": [
+      -3,
+      2,
+      -19
+     ],
+     "rotY": 0,
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "visible": true
+    }
+   ]
+  },
+  {
+   "id": "door-r",
+   "name": "Airlock door right",
+   "type": "box",
+   "color": "#5f7086",
+   "size": [
+    2,
+    4,
+    0.3
+   ],
+   "keys": [
+    {
+     "t": 0,
+     "pos": [
+      1,
+      2,
+      -19
+     ],
+     "rotY": 0,
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "visible": true
+    },
+    {
+     "t": 1,
+     "pos": [
+      3,
+      2,
+      -19
+     ],
+     "rotY": 0,
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "visible": true
+    },
+    {
+     "t": 9,
+     "pos": [
+      3,
+      2,
+      -19
+     ],
+     "rotY": 0,
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "visible": true
+    }
+   ]
+  },
+  {
+   "id": "crate-a",
+   "name": "Crate A",
+   "type": "box",
+   "color": "#1f9e8f",
+   "size": [
+    2,
+    1.2,
+    1
+   ],
+   "keys": [
+    {
+     "t": 0,
+     "pos": [
+      2.5,
+      0.6,
+      -2
+     ],
+     "rotY": 0,
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "visible": true
+    }
+   ]
+  },
+  {
+   "id": "crate-b",
+   "name": "Crate B",
+   "type": "box",
+   "color": "#1f9e8f",
+   "size": [
+    1.4,
+    0.8,
+    1
+   ],
+   "keys": [
+    {
+     "t": 0,
+     "pos": [
+      3.2,
+      0.4,
+      0.5
+     ],
+     "rotY": 0,
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "visible": true
+    }
+   ]
+  },
+  {
+   "id": "crate-c",
+   "name": "Crate C",
+   "type": "box",
+   "color": "#1f9e8f",
+   "size": [
+    2,
+    1.5,
+    1
+   ],
+   "keys": [
+    {
+     "t": 0,
+     "pos": [
+      -3,
+      0.75,
+      -6
+     ],
+     "rotY": 0,
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "visible": true
+    }
+   ]
+  },
+  {
+   "id": "shuttle-body",
+   "name": "Shuttle body",
+   "type": "box",
+   "color": "#d6d6d6",
+   "size": [
+    2.2,
+    2,
+    3.2
+   ],
+   "keys": [
+    {
+     "t": 0,
+     "pos": [
+      4,
+      1,
+      9.1
+     ],
+     "rotY": 0,
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "visible": true
+    }
+   ]
+  },
+  {
+   "id": "shuttle-nose",
+   "name": "Shuttle nose",
+   "type": "box",
+   "color": "#d6d6d6",
+   "size": [
+    1.8,
+    1.2,
+    1.8
+   ],
+   "keys": [
+    {
+     "t": 0,
+     "pos": [
+      4,
+      0.6,
+      11.6
+     ],
+     "rotY": 0,
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "visible": true
+    }
+   ]
+  },
+  {
+   "id": "ramp",
+   "name": "Shuttle ramp",
+   "type": "plane",
+   "color": "#ffd400",
+   "size": [
+    1.4,
+    2.06
+   ],
+   "keys": [
+    {
+     "t": 0,
+     "pos": [
+      4,
+      0.5,
+      6.5
+     ],
+     "rotY": 0,
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "visible": true
+    }
+   ],
+   "rotX": 74.5
+  },
+  {
+   "id": "shuttle-door",
+   "name": "Shuttle door",
+   "type": "plane",
+   "color": "#ffd400",
+   "size": [
+    1.3,
+    1.7
+   ],
+   "keys": [
+    {
+     "t": 0,
+     "pos": [
+      4.95,
+      1,
+      7.44
+     ],
+     "rotY": 0,
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "visible": true
+    },
+    {
+     "t": 8.7,
+     "pos": [
+      4.95,
+      1,
+      7.44
+     ],
+     "rotY": 0,
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "visible": true
+    },
+    {
+     "t": 9,
+     "pos": [
+      4,
+      1,
+      7.44
+     ],
+     "rotY": 0,
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "visible": true
+    }
+   ]
+  },
+  {
+   "id": "gantry-beam",
+   "name": "Gantry beam",
+   "type": "box",
+   "color": "#5f7086",
+   "size": [
+    12.4,
+    0.4,
+    0.4
+   ],
+   "keys": [
+    {
+     "t": 0,
+     "pos": [
+      0,
+      5,
+      -10
+     ],
+     "rotY": 0,
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "visible": true
+    }
+   ]
+  },
+  {
+   "id": "gantry-l",
+   "name": "Gantry post left",
+   "type": "box",
+   "color": "#5f7086",
+   "size": [
+    0.4,
+    5,
+    0.4
+   ],
+   "keys": [
+    {
+     "t": 0,
+     "pos": [
+      -6,
+      2.5,
+      -10
+     ],
+     "rotY": 0,
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "visible": true
+    }
+   ]
+  },
+  {
+   "id": "gantry-r",
+   "name": "Gantry post right",
+   "type": "box",
+   "color": "#5f7086",
+   "size": [
+    0.4,
+    5,
+    0.4
+   ],
+   "keys": [
+    {
+     "t": 0,
+     "pos": [
+      6,
+      2.5,
+      -10
+     ],
+     "rotY": 0,
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "visible": true
+    }
+   ]
+  },
+  {
+   "id": "nova",
+   "name": "Nova",
+   "type": "capsule",
+   "color": "#ff2222",
+   "size": [
+    0.55,
+    1.8,
+    0.55
+   ],
+   "keys": [
+    {
+     "t": 0,
+     "pos": [
+      -5,
+      0.9,
+      6
+     ],
+     "rotY": 137,
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "visible": true
+    },
+    {
+     "t": 3,
+     "pos": [
+      1.8,
+      0.9,
+      -1.2
+     ],
+     "rotY": 137,
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "visible": true
+    },
+    {
+     "t": 3.4,
+     "pos": [
+      1.92,
+      0.61,
+      -1.15
+     ],
+     "rotY": 137,
+     "scale": [
+      1,
+      0.68,
+      1
+     ],
+     "visible": true
+    },
+    {
+     "t": 4,
+     "pos": [
+      2.15,
+      0.61,
+      -1.05
+     ],
+     "rotY": 137,
+     "scale": [
+      1,
+      0.68,
+      1
+     ],
+     "visible": true
+    },
+    {
+     "t": 4.5,
+     "pos": [
+      2.15,
+      0.61,
+      -1.05
+     ],
+     "rotY": 174.6,
+     "scale": [
+      1,
+      0.68,
+      1
+     ],
+     "visible": true
+    },
+    {
+     "t": 4.8,
+     "pos": [
+      2.15,
+      0.67,
+      -1.05
+     ],
+     "rotY": 192,
+     "scale": [
+      1,
+      0.75,
+      1
+     ],
+     "visible": true
+    },
+    {
+     "t": 5.5,
+     "pos": [
+      2.15,
+      0.9,
+      -1.05
+     ],
+     "rotY": 192,
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "visible": true
+    },
+    {
+     "t": 5.85,
+     "pos": [
+      2.78,
+      2.25,
+      0.23
+     ],
+     "rotY": 33.1,
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "visible": true
+    },
+    {
+     "t": 5.9,
+     "pos": [
+      2.91,
+      2.22,
+      0.5
+     ],
+     "rotY": 26,
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "visible": true
+    },
+    {
+     "t": 6.2,
+     "pos": [
+      3.4,
+      0.9,
+      1.5
+     ],
+     "rotY": 26,
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "visible": true
+    },
+    {
+     "t": 7.5,
+     "pos": [
+      3.8,
+      0.9,
+      5.4
+     ],
+     "rotY": 6,
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "visible": true
+    },
+    {
+     "t": 7.65,
+     "pos": [
+      4,
+      0.9,
+      5.6
+     ],
+     "rotY": 5.7,
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "visible": true
+    },
+    {
+     "t": 8.3,
+     "pos": [
+      4,
+      1.9,
+      7.4
+     ],
+     "rotY": 1.6,
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "visible": true
+    },
+    {
+     "t": 8.55,
+     "pos": [
+      4,
+      1.2,
+      8.2
+     ],
+     "rotY": 0.3,
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "visible": true
+    },
+    {
+     "t": 8.7,
+     "pos": [
+      4,
+      1.2,
+      8.8
+     ],
+     "rotY": 0,
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "visible": true
+    },
+    {
+     "t": 8.85,
+     "pos": [
+      4,
+      1.2,
+      8.8
+     ],
+     "rotY": 0,
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "visible": false
+    },
+    {
+     "t": 9,
+     "pos": [
+      4,
+      1.2,
+      8.8
+     ],
+     "rotY": 0,
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "raider-1",
+   "name": "Raider 1",
+   "type": "capsule",
+   "color": "#ff8200",
+   "size": [
+    0.55,
+    1.8,
+    0.55
+   ],
+   "keys": [
+    {
+     "t": 0,
+     "pos": [
+      -0.8,
+      0.9,
+      -20.5
+     ],
+     "rotY": 0,
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "visible": true
+    },
+    {
+     "t": 1,
+     "pos": [
+      -0.8,
+      0.9,
+      -20.5
+     ],
+     "rotY": 0,
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "visible": true
+    },
+    {
+     "t": 3.5,
+     "pos": [
+      -1.5,
+      0.9,
+      -11
+     ],
+     "rotY": 0,
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "visible": true
+    },
+    {
+     "t": 5.5,
+     "pos": [
+      -1.5,
+      0.9,
+      -11
+     ],
+     "rotY": 24,
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "visible": true
+    },
+    {
+     "t": 7,
+     "pos": [
+      -1.5,
+      0.9,
+      -11
+     ],
+     "rotY": 24,
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "visible": true
+    },
+    {
+     "t": 7.6,
+     "pos": [
+      -1.4,
+      0.9,
+      -10.25
+     ],
+     "rotY": 16,
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "visible": true
+    },
+    {
+     "t": 8.2,
+     "pos": [
+      -1.3,
+      0.9,
+      -9.5
+     ],
+     "rotY": 16,
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "visible": true
+    },
+    {
+     "t": 9,
+     "pos": [
+      -1.3,
+      0.9,
+      -9.5
+     ],
+     "rotY": 16,
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "visible": true
+    }
+   ]
+  },
+  {
+   "id": "raider-2",
+   "name": "Raider 2",
+   "type": "capsule",
+   "color": "#ff8200",
+   "size": [
+    0.55,
+    1.8,
+    0.55
+   ],
+   "keys": [
+    {
+     "t": 0,
+     "pos": [
+      0.8,
+      0.9,
+      -20.5
+     ],
+     "rotY": 0,
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "visible": true
+    },
+    {
+     "t": 1,
+     "pos": [
+      0.8,
+      0.9,
+      -20.5
+     ],
+     "rotY": 0,
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "visible": true
+    },
+    {
+     "t": 3.5,
+     "pos": [
+      1.5,
+      0.9,
+      -11
+     ],
+     "rotY": 0,
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "visible": true
+    },
+    {
+     "t": 5.5,
+     "pos": [
+      1.5,
+      0.9,
+      -11
+     ],
+     "rotY": 6,
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "visible": true
+    },
+    {
+     "t": 7,
+     "pos": [
+      1.5,
+      0.9,
+      -11
+     ],
+     "rotY": 6,
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "visible": true
+    },
+    {
+     "t": 7.6,
+     "pos": [
+      1.6,
+      0.9,
+      -10.25
+     ],
+     "rotY": 7,
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "visible": true
+    },
+    {
+     "t": 8.2,
+     "pos": [
+      1.7,
+      0.9,
+      -9.5
+     ],
+     "rotY": 7,
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "visible": true
+    },
+    {
+     "t": 9,
+     "pos": [
+      1.7,
+      0.9,
+      -9.5
+     ],
+     "rotY": 7,
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "visible": true
+    }
+   ]
+  },
+  {
+   "id": "bolt-1",
+   "name": "Bolt 1",
+   "type": "box",
+   "color": "#ff00e5",
+   "size": [
+    0.06,
+    0.06,
+    1
+   ],
+   "keys": [
+    {
+     "t": 0,
+     "pos": [
+      -1.5,
+      1.4,
+      -11
+     ],
+     "rotY": 25,
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "visible": false
+    },
+    {
+     "t": 4.5,
+     "pos": [
+      -1.5,
+      1.4,
+      -11
+     ],
+     "rotY": 25,
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "visible": true
+    },
+    {
+     "t": 4.75,
+     "pos": [
+      2.5,
+      0.9,
+      -2.5
+     ],
+     "rotY": 25,
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "visible": true
+    },
+    {
+     "t": 4.76,
+     "pos": [
+      2.5,
+      0.9,
+      -2.5
+     ],
+     "rotY": 25,
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "bolt-2",
+   "name": "Bolt 2",
+   "type": "box",
+   "color": "#ff00e5",
+   "size": [
+    0.06,
+    0.06,
+    1
+   ],
+   "keys": [
+    {
+     "t": 0,
+     "pos": [
+      1.5,
+      1.4,
+      -11
+     ],
+     "rotY": 2,
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "visible": false
+    },
+    {
+     "t": 6.5,
+     "pos": [
+      1.5,
+      1.4,
+      -11
+     ],
+     "rotY": 2,
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "visible": true
+    },
+    {
+     "t": 6.75,
+     "pos": [
+      2,
+      0.08,
+      4
+     ],
+     "rotY": 2,
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "visible": true
+    },
+    {
+     "t": 6.76,
+     "pos": [
+      2,
+      0.08,
+      4
+     ],
+     "rotY": 2,
+     "scale": [
+      1,
+      1,
+      1
+     ],
+     "visible": false
+    }
+   ]
+  },
+  {
+   "id": "el-mxqu2i17-1",
+   "name": "Crate D",
+   "type": "box",
+   "color": "#1f9e8f",
+   "size": [
+    1,
+    1,
+    1
+   ],
+   "keys": [
+    {
+     "t": 0,
+     "pos": [
+      -2.8,
+      0.4,
+      -4.2
+     ],
+     "rotY": 0,
+     "scale": [
+      1.4,
+      0.8,
+      1
+     ],
+     "visible": true
+    }
+   ]
+  },
+  {
+   "id": "el-mxqu2iz8-2",
+   "name": "Locker L",
+   "type": "box",
+   "color": "#5f7086",
+   "size": [
+    1,
+    1,
+    1
+   ],
+   "keys": [
+    {
+     "t": 0,
+     "pos": [
+      -5.3,
+      1.1,
+      -13
+     ],
+     "rotY": 0,
+     "scale": [
+      1,
+      2.2,
+      0.8
+     ],
+     "visible": true
+    }
+   ]
+  },
+  {
+   "id": "el-mxqu2jyj-3",
+   "name": "Locker R",
+   "type": "box",
+   "color": "#5f7086",
+   "size": [
+    1,
+    1,
+    1
+   ],
+   "keys": [
+    {
+     "t": 0,
+     "pos": [
+      5.3,
+      1.1,
+      -13
+     ],
+     "rotY": 0,
+     "scale": [
+      1,
+      2.2,
+      0.8
+     ],
+     "visible": true
+    }
+   ]
+  },
+  {
+   "id": "el-mxqu2kwf-4",
+   "name": "Gantry light strip",
+   "type": "plane",
+   "color": "#ffd400",
+   "size": [
+    2,
+    2,
+    1
+   ],
+   "keys": [
+    {
+     "t": 0,
+     "pos": [
+      0,
+      4.6,
+      -9.75
+     ],
+     "rotY": 0,
+     "scale": [
+      1.6,
+      0.3,
+      1
+     ],
+     "visible": true
+    }
+   ]
+  }
+ ],
+ "markers": [
+  {
+   "id": "mk-airlock-whoosh",
+   "t": 0,
+   "type": "sound",
+   "name": "Airlock door whoosh",
+   "note": "heavy doors slide apart, air hiss",
+   "duration": 1,
+   "intensity": 3
+  },
+  {
+   "id": "mk-airlock-light",
+   "t": 0,
+   "type": "vfx",
+   "name": "Airlock light spill",
+   "note": "light spills from opening as doors part",
+   "duration": 1,
+   "intensity": 2
+  },
+  {
+   "id": "mk-ambience",
+   "t": 0,
+   "type": "sound",
+   "name": "Bay ambience bed",
+   "note": "low station hum, distant machinery, whole scene",
+   "duration": 9,
+   "intensity": 1
+  },
+  {
+   "id": "mk-nova-boots-sprint",
+   "t": 0,
+   "type": "sound",
+   "name": "Nova boots sprint",
+   "note": "fast boots on steel deck, left to centre",
+   "duration": 3,
+   "intensity": 3
+  },
+  {
+   "id": "mk-raider-boots",
+   "t": 1,
+   "type": "sound",
+   "name": "Raider boots advance",
+   "note": "two sets of heavy boots out of the airlock",
+   "duration": 2.5,
+   "intensity": 2
+  },
+  {
+   "id": "mk-slide-scrape",
+   "t": 3.2,
+   "type": "sound",
+   "name": "Slide scrape",
+   "note": "Nova slides on deck into cover",
+   "duration": 0.8,
+   "intensity": 2
+  },
+  {
+   "id": "mk-bolt1-zap",
+   "t": 4.5,
+   "type": "sound",
+   "name": "Bolt 1 zap",
+   "note": "sharp energy crack from Raider 1",
+   "duration": 0.3,
+   "intensity": 4
+  },
+  {
+   "id": "mk-bolt1-flash",
+   "t": 4.5,
+   "type": "vfx",
+   "name": "Bolt 1 flash and impact sparks",
+   "note": "magenta flash, sparks off Crate A",
+   "duration": 0.4,
+   "intensity": 4
+  },
+  {
+   "id": "mk-bolt1-impact",
+   "t": 4.75,
+   "type": "sound",
+   "name": "Bolt 1 crate impact",
+   "note": "thud and scorch sizzle on Crate A right after the zap",
+   "duration": 0.5,
+   "intensity": 4
+  },
+  {
+   "id": "mk-nova-vault-breath",
+   "t": 5.5,
+   "type": "sound",
+   "name": "Vault effort",
+   "note": "fabric rustle and a short effort breath as Nova vaults Crate A, no words",
+   "duration": 0.7,
+   "intensity": 2
+  },
+  {
+   "id": "mk-vault-motion",
+   "t": 5.8,
+   "type": "vfx",
+   "name": "Vault motion",
+   "note": "Nova arcs over Crate A, slight motion emphasis",
+   "duration": 0.7,
+   "intensity": 2
+  },
+  {
+   "id": "mk-bolt2-zap",
+   "t": 6.5,
+   "type": "sound",
+   "name": "Bolt 2 zap, miss",
+   "note": "zap past Nova, sizzle hit on deck",
+   "duration": 0.3,
+   "intensity": 4
+  },
+  {
+   "id": "mk-bolt2-scorch",
+   "t": 6.5,
+   "type": "vfx",
+   "name": "Bolt 2 deck scorch",
+   "note": "scorch mark and sparks at (2.0, 0, 4.0)",
+   "duration": 0.5,
+   "intensity": 3
+  },
+  {
+   "id": "mk-raider-pursuit-boots",
+   "t": 7,
+   "type": "sound",
+   "name": "Raider pursuit boots",
+   "note": "raiders start running, boots getting louder",
+   "duration": 2,
+   "intensity": 3
+  },
+  {
+   "id": "mk-ramp-hydraulics",
+   "t": 7.5,
+   "type": "sound",
+   "name": "Ramp hydraulics",
+   "note": "hydraulic whine under Nova's steps on the ramp",
+   "duration": 1.2,
+   "intensity": 3
+  },
+  {
+   "id": "mk-nova-line",
+   "t": 6.6,
+   "type": "dialogue",
+   "name": "Nova line",
+   "note": "Nova, cheeky and out of breath, calls back as she reaches the top of the ramp",
+   "duration": 1.3,
+   "intensity": 4
+  },
+  {
+   "id": "mk-ramp-steps",
+   "t": 7.8,
+   "type": "sound",
+   "name": "Ramp footsteps",
+   "note": "fast steps up metal ramp",
+   "duration": 0.9,
+   "intensity": 2
+  },
+  {
+   "id": "mk-door-clunk",
+   "t": 8.7,
+   "type": "sound",
+   "name": "Shuttle door clunk",
+   "note": "door slides shut, solid clunk",
+   "duration": 0.3,
+   "intensity": 3
+  },
+  {
+   "id": "mk-door-clang",
+   "t": 8.7,
+   "type": "sound",
+   "name": "Shuttle door clang",
+   "note": "heavy door slides shut, metallic clang and seal hiss, final sound",
+   "duration": 0.3,
+   "intensity": 5
+  }
+ ],
+ "script": [
+  {
+   "id": "sc-0",
+   "t": 0,
+   "speaker": "DIRECTION",
+   "line": "Airlock doors slide open. Two raiders inside."
+  },
+  {
+   "id": "sc-1",
+   "t": 1,
+   "speaker": "DIRECTION",
+   "line": "Nova sprints diagonally across the deck toward Crate A."
+  },
+  {
+   "id": "sc-2",
+   "t": 3,
+   "speaker": "DIRECTION",
+   "line": "Nova slides into cover behind Crate A."
+  },
+  {
+   "id": "sc-3",
+   "t": 4.5,
+   "speaker": "DIRECTION",
+   "line": "Raider 1 fires. Bolt hits Crate A."
+  },
+  {
+   "id": "sc-4",
+   "t": 5.5,
+   "speaker": "DIRECTION",
+   "line": "Nova vaults Crate A and runs for the shuttle ramp."
+  },
+  {
+   "id": "sc-5",
+   "t": 6.5,
+   "speaker": "DIRECTION",
+   "line": "Raider 2 fires and misses, bolt scorches the deck."
+  },
+  {
+   "id": "sc-6",
+   "t": 7,
+   "speaker": "DIRECTION",
+   "line": "Raiders start pursuit."
+  },
+  {
+   "id": "sc-7",
+   "t": 7.5,
+   "speaker": "DIRECTION",
+   "line": "Nova runs up the ramp into the shuttle."
+  },
+  {
+   "id": "sc-8",
+   "t": 8.7,
+   "speaker": "DIRECTION",
+   "line": "Shuttle door slides shut. End."
+  },
+  {
+   "id": "sc-9",
+   "t": 6.6,
+   "speaker": "NOVA",
+   "line": "So long! Auf Wiedersehen!"
+  }
+ ],
+ "transcript": [
+  {
+   "t": 6.6,
+   "end": 8.85,
+   "speaker": "NOVA",
+   "line": "So long! Auf Wiedersehen!",
+   "delivery": "cheeky, out of breath, smiling, called back over her shoulder as the shuttle door starts to close"
+  }
+ ],
+ "audio_note": "CORRECTED by Rusty 2026-12-16: no audio file is added. The line lives in the editor as script/transcript text only, and goes into the Muse Video 2 prompt as text. The generated MP3/WAV in this folder are reference only and are NOT sent."
+}
